@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahmed Jabri – Portfolio</title>
+<meta name="claude:search" content="Portfolio d'un élève ingénieur en génie industriel orienté supply chain et IA, pensé comme le suivi d'un colis : une route bleue se dessine au défilement et un colis la parcourt d'étape en étape jusqu'à la livraison au contact. Projets présentés comme des étiquettes d'expédition avec codes-barres, défilement horizontal, tapis roulant de compétences. Bilingue français/anglais.">
+<meta name="description" content="Ahmed Jabri – Élève ingénieur en Génie Industriel (Grenoble INP), Supply Chain & IA. Recherche un stage d'assistant ingénieur de 4 mois à partir de fin mai 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Idée : la page est le suivi d'un colis. Une route se dessine au scroll, un colis la parcourt jusqu'à « Livré ». */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#090b12);--ink:light-dark(#0c0e14,#eef1fa);--mute:light-dark(#5a6275,#98a2bb);--line:light-dark(#0c0e14,#eef1fa);--soft:light-dark(#e9ecf5,#1a1f30);--blue:light-dark(#2340ff,#6f86ff);--g:120px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;position:relative;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:72%;font-weight:800;line-height:.95;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(48px,8vw,112px);text-transform:uppercase;margin:6px 0 18px}
+a{color:var(--blue)}
+main{padding-left:var(--g)}
+section{padding:96px clamp(16px,4vw,56px) 96px 0}
+.stop{margin:0;font-weight:600;color:var(--blue);font-size:15px;height:24px;display:flex;align-items:center;gap:10px}
+.stop::before{content:"";width:28px;height:2px;background:var(--blue)}
+.lead{color:var(--mute);font-size:18px;max-width:600px;margin:0 0 48px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;font-weight:600;text-decoration:none;border:2px solid var(--ink);color:var(--ink);transition:background .2s,color .2s}
+.btn:hover,.btn.p{background:var(--ink);color:var(--bg)}.btn.p:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.js .rv{opacity:0;transform:translateY(46px) skewY(2deg);transition:opacity .8s,transform .9s cubic-bezier(.2,.7,.1,1)}.js .rv.in{opacity:1;transform:none}
+@media(max-width:700px){:root{--g:44px}section{padding-top:80px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<!-- ============ MENU ============ -->
+<style>
+header{position:fixed;inset:0 0 auto;z-index:50;height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,3vw,40px);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px)}
+.logo{font:800 22px Archivo,sans-serif;font-stretch:72%;color:var(--ink);text-decoration:none;text-transform:uppercase}
+.logo span{color:var(--blue)}
+nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+nav a{display:block;padding:8px 12px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;border-bottom:2px solid transparent}
+nav a:hover,nav a.on{border-color:var(--blue);color:var(--blue)}
+.tools{display:flex;gap:8px}
+.lang,.burger{height:42px;min-width:46px;border:2px solid var(--ink);background:none;color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer}
+.lang:hover{background:var(--ink);color:var(--bg)}
+.burger{display:none;font-size:20px}
+.bar{position:fixed;top:64px;left:0;height:2px;width:100%;background:var(--blue);transform-origin:0 50%;transform:scaleX(0);z-index:50}
+@media(max-width:960px){.burger{display:block}nav{position:absolute;top:64px;left:0;right:0;background:var(--bg);display:none;border-bottom:2px solid var(--ink)}nav.open{display:block}nav ul{flex-direction:column;padding:8px 16px 16px}nav a{padding:12px 4px}}
+</style>
+<header>
+  <a class="logo" href="#accueil">Ahmed<span>/</span>Jabri</a>
+  <nav id="nav"><ul>
+    <li><a href="#apropos" data-en="About">À propos</a></li>
+    <li><a href="#projets" data-en="Projects">Projets</a></li>
+    <li><a href="#experiences" data-en="Experience">Expériences</a></li>
+    <li><a href="#competences" data-en="Skills">Compétences</a></li>
+    <li><a href="#certifications" data-en="Certifications">Certifications</a></li>
+    <li><a href="#contact" data-en="Contact">Contact</a></li>
+  </ul></nav>
+  <div class="tools">
+    <button class="lang" id="lang" aria-label="Switch to English">EN</button>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+</header>
+<div class="bar" id="bar"></div>
+
+<!-- La route (dessinée par le script) -->
+<style>
+#route{position:absolute;top:0;left:0;pointer-events:none;z-index:1;overflow:visible}
+#route .bgp{stroke:var(--soft);stroke-width:3;fill:none;stroke-dasharray:2 9;stroke-linecap:round}
+#route .fgp{stroke:var(--blue);stroke-width:3;fill:none;stroke-linecap:round}
+#route circle{fill:var(--bg);stroke:var(--soft);stroke-width:3;transition:fill .3s,stroke .3s}
+#route circle.on{fill:var(--blue);stroke:var(--blue)}
+#pkg rect{fill:var(--blue)}#pkg path{stroke:var(--bg);stroke-width:1.6}
+</style>
+<svg id="route" aria-hidden="true"><path class="bgp" id="bgp"/><path class="fgp" id="fgp"/><g id="dots"></g><g id="pkg"><rect x="-9" y="-9" width="18" height="18" rx="2"/><path d="M-9 0H9M0-9V9"/></g></svg>
+
+<main>
+<!-- ============ ACCUEIL ============ -->
+<style>
+#accueil{min-height:100svh;padding-top:120px;display:flex;flex-direction:column}
+.hero{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-content:center;padding-bottom:40px}
+#accueil h1{grid-column:1;grid-row:1;align-self:end;font-size:clamp(64px,min(17vw,30vh),250px);font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.82;margin:18px 0 28px}
+#accueil h1 span{display:block;will-change:transform}
+#accueil h1 .n2{color:var(--blue);padding-left:.55em}
+.photo{position:relative;grid-column:2;grid-row:1;align-self:end;margin-bottom:28px;width:clamp(150px,min(22vw,36vh),320px);aspect-ratio:3/4;background:var(--blue);overflow:hidden;will-change:transform}
+.photo .ini{position:absolute;inset:0;display:grid;place-items:center;font:900 110px Archivo,sans-serif;font-stretch:62%;color:#fff}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.intro{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:end;border-top:2px solid var(--ink);padding-top:22px}
+.role{font:700 clamp(22px,2.6vw,30px)/1.15 Archivo,sans-serif;font-stretch:80%;margin:0 0 10px}
+.pitch{margin:0;color:var(--mute);font-size:18px;max-width:540px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.avail{display:inline-flex;align-items:center;gap:10px;font-weight:600;margin-bottom:6px}
+.avail i{width:10px;height:10px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 0 #16a34a88;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px #16a34a00}100%{box-shadow:0 0 0 0 #16a34a00}}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.photo{grid-column:1;grid-row:1;width:150px;margin:0}#accueil h1{grid-row:2}.intro{grid-template-columns:1fr}}
+</style>
+<section id="accueil" data-oy="132">
+  <p class="stop" data-en="Package picked up · Grenoble">Colis pris en charge · Grenoble</p>
+  <div class="hero">
+    <div class="photo" id="photo">
+      <span class="ini">AJ</span>
+      <!-- Mets ta photo à côté de index.html sous le nom photo.jpg -->
+      <img src="photo.jpg" alt="Photo d'Ahmed Jabri" onerror="this.remove()">
+    </div>
+    <h1><span class="n1" id="n1">Ahmed</span><span class="n2" id="n2">Jabri</span></h1>
+    <div class="intro">
+      <div>
+        <p class="avail"><i></i><span data-en="Available for a 4-month internship · from late May 2027">Disponible pour un stage de 4 mois · dès fin mai 2027</span></p>
+        <p class="role" data-en="Industrial Engineering student – Supply Chain &amp; AI">Élève ingénieur en Génie Industriel – Supply Chain &amp; IA</p>
+        <p class="pitch" data-en="I make supply chains leaner and less wasteful, using operations research, data and applied AI.">Je rends les chaînes logistiques plus fluides et moins gaspilleuses, grâce à la recherche opérationnelle, aux données et à l'IA appliquée.</p>
+      </div>
+      <div class="ctas">
+        <a class="btn p" href="#projets" data-en="See my projects">Voir mes projets</a>
+        <a class="btn" href="cv.pdf" target="_blank" rel="noopener" data-en="Download my CV">Télécharger mon CV</a>
+        <a class="btn" href="https://www.linkedin.com/in/ahmed-jabri-044969210/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ À PROPOS ============ -->
+<style>
+.about{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px}
+.big{font:600 clamp(24px,3vw,36px)/1.25 Archivo,sans-serif;font-stretch:85%;margin:0 0 24px}
+.big em{font-style:normal;color:var(--blue)}
+.about p.t{font-size:17px;margin:0 0 14px;max-width:640px}
+.spec{border-top:2px solid var(--ink)}
+.spec div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--soft)}
+.spec dt{color:var(--mute);font-size:14px}.spec dd{margin:0;font-weight:600}
+@media(max-width:860px){.about{grid-template-columns:1fr}}
+</style>
+<section id="apropos">
+  <p class="stop" data-en="Preparation">Préparation</p>
+  <h2 class="rv" data-en="About">À propos</h2>
+  <div class="about">
+    <div class="rv">
+      <p class="big" data-en="I turn data into <em>concrete decisions</em>: less waste, fewer stock-outs, more time saved.">Je transforme des données en <em>décisions concrètes</em> : moins de gaspillage, moins de ruptures, plus de temps gagné.</p>
+      <p class="t" data-en="After two years of preparatory classes (MPSI/MP) in Casablanca, I joined Grenoble INP's Industrial Engineering programme, where I specialise in supply chain engineering. My path combines the field – the production floor, inventory audits, event logistics – with solid foundations in operations research, production management and data.">Après deux ans de classe préparatoire MPSI/MP à Casablanca, j'ai intégré le Génie Industriel de Grenoble INP, où je me spécialise en ingénierie de la chaîne logistique. Mon parcours mêle le terrain – atelier de production, audits d'inventaire, logistique d'événement – et des bases solides en recherche opérationnelle, gestion de production et données.</p>
+      <p class="t" data-en="I am especially interested in how AI can support operations, from demand forecasting to planning. I am looking for a 4-month internship in supply chain, operations, industrial engineering, logistics or continuous improvement – ideally in a luxury house or a major industrial group.">Je m'intéresse particulièrement à la façon dont l'IA peut épauler les opérations, de la prévision de la demande à la planification. Je cherche un stage de 4 mois en supply chain, opérations, génie industriel, logistique ou amélioration continue – idéalement dans une maison de luxe ou un grand groupe industriel.</p>
+    </div>
+    <dl class="spec rv">
+      <div><dt data-en="School">École</dt><dd data-en="Grenoble INP – Industrial Engineering, 2025–2028">Grenoble INP – Génie Industriel, 2025–2028</dd></div>
+      <div><dt data-en="Before">Avant</dt><dd data-en="Preparatory classes MPSI/MP – Lycée La Résidence, Casablanca, 2022–2025">Classe préparatoire MPSI/MP – La Résidence, Casablanca, 2022–2025</dd></div>
+      <div><dt data-en="Major">Spécialité</dt><dd data-en="Supply chain engineering">Ingénierie de la chaîne logistique</dd></div>
+      <div><dt data-en="Languages">Langues</dt><dd data-en="Arabic (native) · French C1 · English C1 · German (basics)">Arabe (maternelle) · Français C1 · Anglais C1 · Allemand (notions)</dd></div>
+      <div><dt data-en="Hobbies">Loisirs</dt><dd data-en="Mountain biking · windsurfing · wingfoil">VTT de montagne · planche à voile · wingfoil</dd></div>
+      <div><dt data-en="Based in">Basé à</dt><dd data-en="Grenoble, open to mobility">Grenoble, mobile</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ PROJETS (défilement horizontal) ============ -->
+<style>
+#projets{padding:0}
+.pin{padding:96px clamp(16px,4vw,56px) 64px 0}
+.hs .pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;padding-top:88px;padding-bottom:28px}
+.hs .lead{margin-bottom:20px}.hs h2{font-size:clamp(48px,6vw,88px)}.hs .pic{aspect-ratio:auto;height:calc(100vh - 740px);max-height:200px;min-height:110px;overflow:hidden}@media(max-height:860px){.hs .pic{display:none}}.hs .pic svg{max-height:60%}
+.rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:24px}
+.hs .rail{display:flex;gap:28px;flex:1;min-height:0;will-change:transform;padding-right:40px}
+.label{background:var(--bg);border:2px solid var(--ink);display:flex;flex-direction:column}
+.hs .label{flex:none;width:min(540px,72vw);max-height:100%}
+.lt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:2px solid var(--ink);font-size:13px;font-weight:600}
+.lt b{background:var(--ink);color:var(--bg);padding:2px 8px}
+.pic{position:relative;overflow:hidden;aspect-ratio:21/9;background:repeating-linear-gradient(135deg,var(--soft) 0 2px,transparent 2px 12px);display:grid;place-items:center;color:var(--blue);border-bottom:2px solid var(--ink);flex:none}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic svg{width:54px;height:54px}
+.label h3{font-size:clamp(26px,2.6vw,34px);text-transform:uppercase;padding:16px 16px 12px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink)}
+.fields div{padding:12px 14px;border-right:1px solid var(--ink);font-size:14px;line-height:1.45}
+.fields div:last-child{border-right:0}
+.fields span{display:block;font-size:12px;font-weight:700;color:var(--blue);margin-bottom:4px}
+.lb{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:12px 16px;border-top:2px solid var(--ink);margin-top:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:12px;font-weight:600;border:1px solid var(--ink);padding:2px 8px}
+.bc{flex:none;text-align:center;font-size:10px;letter-spacing:.1em}
+.bc svg{display:block;height:34px;width:110px;fill:var(--ink)}
+@media(max-width:600px){.fields{grid-template-columns:1fr}.fields div{border-right:0;border-bottom:1px solid var(--ink)}.fields div:last-child{border-bottom:0}.lb{flex-direction:column;align-items:flex-start}}
+</style>
+<section id="projets">
+  <div class="pin" id="pin">
+    <p class="stop" data-en="In transit">En transit</p>
+    <h2 class="rv" data-en="Projects">Projets</h2>
+    <p class="lead rv" data-en="Every project as a shipping label: the problem, what I did, the result.">Chaque projet comme une étiquette d'expédition : le problème, ce que j'ai fait, le résultat.</p>
+    <div class="rail" id="rail"></div>
+  </div>
+</section>
+
+<!-- ============ EXPÉRIENCES ============ -->
+<style>
+.xp{border-top:2px solid var(--ink)}
+.xp li{list-style:none;border-bottom:1px solid var(--soft)}
+.xb{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) auto;gap:8px 40px;align-items:center;padding:30px 12px 30px 0;transition:background .25s,padding .25s}
+.xb:hover,.xb:focus-visible{background:var(--soft);padding-left:16px}
+.xb:focus-visible{outline:3px solid var(--blue)}
+.go{width:54px;height:54px;border:2px solid var(--ink);display:grid;place-items:center;font-size:22px;transition:background .2s,color .2s,transform .3s}
+.xb:hover .go{background:var(--blue);border-color:var(--blue);color:#fff;transform:rotate(-45deg)}
+.more{display:inline-block;margin-top:10px;font-weight:600;color:var(--blue);font-size:14px}
+.xp ol{margin:0;padding:0}
+.xp .w{font:800 clamp(28px,3.4vw,44px)/1 Archivo,sans-serif;font-stretch:65%;text-transform:uppercase;color:var(--blue)}
+.xp h3{font-size:clamp(26px,3vw,38px);text-transform:uppercase}
+.xp .o{font-weight:600;margin:6px 0 8px}
+.xp p.d{margin:0;color:var(--mute);max-width:620px}
+@media(max-width:760px){.xb{grid-template-columns:1fr}.go{display:none}}
+/* Panneau de détail */
+.dlg{position:fixed;inset:0;z-index:100;visibility:hidden}
+.dlg.open{visibility:visible}
+.veil{position:absolute;inset:0;background:rgba(9,11,18,.55);opacity:0;transition:opacity .35s}
+.dlg.open .veil{opacity:1}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--bg);color:var(--ink);border-left:2px solid var(--ink);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .5s cubic-bezier(.2,.8,.1,1)}
+.dlg.open .panel{transform:none}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 20px;border-bottom:2px solid var(--ink);font-size:14px;font-weight:600}
+.ph div{display:flex;gap:8px}
+.ph button{min-width:44px;height:44px;border:2px solid var(--ink);background:none;color:var(--ink);font:700 16px Inter,sans-serif;cursor:pointer;padding:0 12px}
+.ph button:hover{background:var(--ink);color:var(--bg)}
+.pb{overflow-y:auto;padding:28px 24px 48px;overscroll-behavior:contain}
+.pb .w{font:800 22px Archivo,sans-serif;font-stretch:70%;text-transform:uppercase;color:var(--blue)}
+.pb h3{font-size:clamp(40px,7vw,72px);text-transform:uppercase;margin:6px 0 4px}
+.pb .o{font-weight:600;font-size:18px;margin:0 0 22px}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px 26px;padding:0 24px 8px}
+.gal:not(:has(figure)){display:none}
+.gal figure{flex:none;width:min(84%,520px);margin:0;scroll-snap-align:start}
+.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--ink)}
+.gal figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.pb h4{font:800 22px Archivo,sans-serif;font-stretch:75%;text-transform:uppercase;margin:26px 0 10px;padding-top:14px;border-top:2px solid var(--ink)}
+.pb ul{margin:0;padding-left:20px}.pb li{margin:6px 0}
+.pb .lead2{font-size:18px;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{font-size:14px;font-weight:600;padding:6px 12px;border:2px solid var(--ink)}
+body.lock{overflow:hidden}
+</style>
+<section id="experiences">
+  <p class="stop" data-en="Stopovers">Escales</p>
+  <h2 class="rv" data-en="Experience">Expériences</h2>
+  <div class="xp"><ol id="xpList"></ol></div>
+</section>
+
+<!-- ============ COMPÉTENCES (tapis roulant) ============ -->
+<style>
+#competences{overflow:hidden}
+.belt{margin:8px 0 48px;border-block:2px solid var(--ink)}
+.row{display:flex;gap:28px;white-space:nowrap;padding:14px 0;will-change:transform;font:800 clamp(34px,5vw,64px)/1 Archivo,sans-serif;font-stretch:68%;text-transform:uppercase}
+.row{width:max-content}.row span{flex:none}.row+.row{border-top:1px solid var(--soft)}
+.row span:nth-child(odd){color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.row span:nth-child(even){color:var(--blue)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px}
+.groups h3{font-size:22px;text-transform:uppercase;margin-bottom:12px}
+.groups div div{display:flex;flex-wrap:wrap;gap:8px}
+.groups span{font-size:14px;font-weight:600;padding:6px 12px;border:2px solid var(--ink)}
+.groups span:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+</style>
+<section id="competences">
+  <p class="stop" data-en="Loading">Chargement</p>
+  <h2 class="rv" data-en="Skills">Compétences</h2>
+  <div class="belt" aria-hidden="true"><div class="row" id="r1"></div><div class="row" id="r2"></div></div>
+  <div class="groups" id="skList"></div>
+</section>
+
+<!-- ============ CERTIFICATIONS ============ -->
+<style>
+.man{border-top:2px solid var(--ink);margin:0;padding:0}
+.man li{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid var(--soft)}
+.man b{font:700 clamp(20px,2.4vw,28px)/1.15 Archivo,sans-serif;font-stretch:80%}
+.man .s{flex:none;font-size:13px;font-weight:700;padding:5px 12px;border:2px solid var(--blue);color:var(--blue)}
+.man .s.go{background:var(--blue);color:#fff}
+</style>
+<section id="certifications">
+  <p class="stop" data-en="Quality check">Contrôle qualité</p>
+  <h2 class="rv" data-en="Certifications">Certifications</h2>
+  <ul class="man" id="certList"></ul>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<style>
+#contact{z-index:2;background:var(--blue);color:#fff;margin-left:calc(-1 * var(--g));padding-left:var(--g);position:relative;overflow:hidden;min-height:90svh;display:flex;flex-direction:column;justify-content:center}
+#contact .stop{color:#fff}#contact .stop::before{background:#fff}
+#contact h2{color:#fff;font-size:clamp(56px,11vw,170px)}
+.mail{display:inline-block;font:800 clamp(24px,4.4vw,58px)/1.1 Archivo,sans-serif;font-stretch:72%;color:#fff;text-decoration:none;border-bottom:3px solid #fff;overflow-wrap:anywhere;margin:8px 0 36px}
+.mail:hover{opacity:.8}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{color:#fff;border:2px solid #fff;padding:12px 20px;font-weight:600;text-decoration:none}
+.links a:hover{background:#fff;color:var(--blue)}
+.stamp{position:absolute;right:clamp(16px,6vw,90px);top:110px;border:5px solid #fff;color:#fff;padding:6px 18px;font:900 clamp(34px,5vw,64px)/1 Archivo,sans-serif;font-stretch:65%;text-transform:uppercase;transform:rotate(-12deg) scale(2.4);opacity:0;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#contact.done .stamp{opacity:.95;transform:rotate(-12deg) scale(1)}
+footer{padding:22px var(--g);font-size:14px;color:var(--mute)}
+@media(max-width:700px){.stamp{top:auto;bottom:30px}}
+</style>
+<section id="contact" data-oy="-34">
+  <p class="stop" data-en="Delivery">Livraison</p>
+  <div class="stamp" aria-hidden="true" data-en="Delivered">Livré</div>
+  <h2 class="rv" data-en="Let's talk">Parlons-en</h2>
+  <a class="mail" href="mailto:ahmed.jabex@gmail.com">ahmed.jabex@gmail.com</a>
+  <div class="links">
+    <a href="https://www.linkedin.com/in/ahmed-jabri-044969210/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="https://github.com/AhmedJABRI-bit" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="cv.pdf" target="_blank" rel="noopener" data-en="CV (PDF) ↗">CV (PDF) ↗</a>
+  </div>
+</section>
+</main>
+<div class="dlg" id="dlg" aria-hidden="true">
+  <div class="veil" id="veil"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dT">
+    <div class="ph"><span id="dN"></span><div><button id="dPrev" aria-label="Précédent">←</button><button id="dNext" aria-label="Suivant">→</button><button id="dClose" aria-label="Fermer">✕</button></div></div>
+    <div class="pb" id="dB"></div>
+  </div>
+</div>
+<footer>© <span id="yr">2026</span> Ahmed Jabri · ahmedjabri.me</footer>
+
+<script>
+{
+/* ====== CONTENU : modifie ici tes projets, expériences, compétences ====== */
+const ICONS={
+ leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 14 10"/></svg>',
+ db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+ dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M5 20V10M9 20V6M13 20v-8M17 20V4M21 20v-6"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+ wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg>',
+ route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7.5"/></svg>'
+};
+/* img : image du projet, dans un dossier "images" à côté de index.html (facultatif) */
+const PROJECTS=[
+ {code:'AJ-GASPI-27',img:'images/anti-gaspillage.jpg',icon:'leaf',
+  tag:['En cours','In progress'],kind:['Projet personnel','Personal project'],
+  t:['Anti-gaspillage pour les commerces de Grenoble','Anti-waste for Grenoble shops'],
+  pb:['Les petits commerces jettent une partie de leurs invendus faute d\'outils pour anticiper leurs ventes.','Small shops throw away unsold goods because they lack tools to anticipate sales.'],
+  did:['J\'aide gratuitement des commerçants en analysant leurs données de ventes pour ajuster commandes et production.','I help shopkeepers for free by analysing their sales data to adjust orders and production.'],
+  res:['Collecte des données auprès des commerces prévue en janvier 2027.','Data collection with the shops planned for January 2027.'],
+  tools:['Supply chain','IA','Python','Excel']},
+ {code:'AJ-NEST-26',img:'images/recherche-operationnelle.jpg',icon:'route',
+  tag:['Terminé','Done'],kind:['Cours – Recherche opérationnelle','Course – Operations research'],
+  t:['Optimisation de découpe laser (nesting)','Laser-cutting optimisation (nesting)'],
+  pb:['Des pièces mal placées sur une tôle génèrent des chutes de matière coûteuses.','Poorly placed parts on a metal sheet create costly material waste.'],
+  did:['Algorithme Python de placement des pièces (nesting) pour optimiser la découpe laser, avec carnet de bord des études de cas.','A Python placement (nesting) algorithm to optimise laser cutting, with a logbook of the case studies.'],
+  res:['Réduction des chutes de matière sur les cas étudiés.','Less material waste on the cases studied.'],
+  tools:['Python','Recherche opérationnelle','Optimisation']},
+ {code:'AJ-ACCESS-26',img:'images/access.jpg',icon:'db',
+  tag:['Terminé','Done'],kind:['Projet de groupe','Group project'],
+  t:['Base Access et aide à la décision','Access database & decision support'],
+  pb:['Rendre des données de chaîne logistique exploitables par des non-spécialistes.','Making supply chain data usable by non-specialists.'],
+  did:['J\'ai conçu l\'interface (design, boutons, visuels) et rédigé les requêtes SQL d\'extraction et les indicateurs.','I designed the interface (layout, buttons, visuals) and wrote the SQL extraction queries and indicators.'],
+  res:['Application fonctionnelle avec indicateurs d\'aide à la décision, présentée en décembre 2026.','Working application with decision-support indicators, presented in December 2026.'],
+  tools:['Microsoft Access','SQL','Conception d\'IHM']},
+ {code:'AJ-PROD-26',img:'images/production.jpg',icon:'gear',
+  tag:['Terminé','Done'],kind:['Cours – Organisation industrielle','Course – Industrial organisation'],
+  t:['Gestion de production et flux Kanban','Production planning & Kanban flows'],
+  pb:['Des flux mal pilotés créent surstocks et retards.','Poorly managed flows create overstock and delays.'],
+  did:['Planification PIC, PDP, MRP et ordonnancement ; simulation logistique d\'une stratégie Kanban.','PIC, MPS, MRP planning and scheduling; logistics simulation of a Kanban strategy.'],
+  res:['Flux optimisés et surstocks réduits dans la simulation.','Optimised flows and reduced overstock in the simulation.'],
+  tools:['FlexSim','Kanban','MRP','Excel']},
+ {code:'AJ-AIR-26',img:'images/qualite.jpg',icon:'wave',
+  tag:['Terminé','Done'],kind:['Cours – Qualité','Course – Quality'],
+  t:['Qualité de l\'air : données capteurs','Air quality: sensor data'],
+  pb:['Repérer des pics de pollution dans un bâtiment à partir de mesures de capteurs.','Spotting pollution peaks in a building from sensor measurements.'],
+  did:['Analyse des données capteurs sous RStudio et détection des anomalies polluantes.','Sensor data analysis in RStudio and detection of pollution anomalies.'],
+  res:['Recommandations pour optimiser la ventilation.','Recommendations to optimise ventilation.'],
+  tools:['R','Statistiques','Amélioration continue']},
+ {code:'AJ-MC-26',img:'images/monte-carlo.jpg',icon:'dice',
+  tag:['Terminé','Done'],kind:['Projet de groupe','Group project'],
+  t:['TP Monte Carlo','Monte Carlo lab'],
+  pb:['Étudier un modèle statistique dont la variance n\'est pas constante.','Studying a statistical model whose variance is not constant.'],
+  did:['Simulation Monte Carlo du modèle, analyse des résultats, conception du poster.','Monte Carlo simulation of the model, analysis of the results, poster design.'],
+  res:['Résultats présentés sur poster en décembre 2026.','Results presented as a poster in December 2026.'],
+  tools:['Simulation Monte Carlo','Statistiques','Poster scientifique']}
+];
+/* EXPÉRIENCES – imgs : tes photos dans le dossier "images" (une photo absente est simplement masquée). */
+const EXPS=[
+ {w:['Sept. – oct. 2026','Sep – Oct 2026'],t:['Étudiant coordinateur','Student coordinator'],o:'Congrès Lambda Mu 25 (IMdR) · MINATEC, Grenoble',
+  d:['Logistique d\'un congrès de l\'Institut pour la Maîtrise des Risques, au cœur de MINATEC.','Logistics for a congress of the French Institute for Risk Management, at MINATEC.'],
+  m:[['Gestion logistique de l\'événement','Managing the event logistics'],
+     ['Échanges avec des experts de grands groupes industriels','Networking with experts from major industrial groups'],
+     ['Suivi des conférences plénières sur l\'IA et le management des risques','Attending plenary talks on AI and risk management']],
+  a:['Voir comment l\'IA transforme déjà la maîtrise des risques dans l\'industrie.','Seeing how AI is already changing risk management in industry.'],
+  k:['Logistique','Coordination','IA'],
+  imgs:[{src:'images/imdr-1.jpg',c:['Congrès Lambda Mu 25','Lambda Mu 25 congress']},{src:'images/imdr-2.jpg',c:['L\'équipe d\'organisation','The organising team']}]},
+ {w:['Juin – juil. 2026','June – July 2026'],t:['Stagiaire opérateur','Operator intern'],o:'Sora Tabrid · Casablanca, Maroc',
+  d:['Production et assemblage d\'unités de réfrigération sur mesure.','Production and assembly of custom refrigeration units.'],
+  m:[['Fabrication, montage et contrôle qualité d\'unités de réfrigération sur mesure','Manufacturing, assembly and quality control of custom refrigeration units'],
+     ['Suivi des composants et des contraintes opérationnelles de la ligne','Tracking components and operational constraints on the line'],
+     ['Travail avec les équipes techniques pour la conformité des produits et la fluidité des opérations','Working with technical teams on product compliance and smooth daily operations']],
+  a:['Comprendre les défis d\'une ligne de production depuis le poste de travail.','Understanding the challenges of a production line from the workstation.'],
+  k:['Contrôle qualité','Production','Lean'],
+  imgs:[{src:'images/sora-1.jpg',c:['L\'atelier de production','The production floor']},{src:'images/sora-2.jpg',c:['Montage d\'une unité','Assembling a unit']}]},
+ {w:['Depuis janv. 2026','Since Jan 2026'],t:['Agent d\'inventaire (CDD)','Inventory agent (fixed-term)'],o:'RGIS · Opérations logistiques · Grenoble',
+  d:['Audits de stocks sur le terrain avec scanners numériques.','On-site stock audits with digital scanners.'],
+  m:[['Réalisation d\'audits d\'inventaire sur le terrain','Carrying out on-site inventory audits'],
+     ['Utilisation de scanners numériques','Using digital scanners'],
+     ['Garantie de la fiabilité et de la précision des stocks','Ensuring stock reliability and accuracy']],
+  a:['Un stock fiable est la base de toute décision supply chain.','Reliable stock data is the foundation of every supply chain decision.'],
+  k:['Inventaire','Gestion des stocks','Rigueur'],
+  imgs:[{src:'images/rgis-1.jpg',c:['Inventaire en magasin','Store inventory']}]}
+];
+const SKILLS=[
+ {t:['IT & data','IT & data'],s:['Python','R','SQL','Access','Power BI','Power Apps','Power Automate']},
+ {t:['Outils métier','Business tools'],s:['SAP','Excel avancé','MS Project','FlexSim','SimaPro']},
+ {t:['Méthodes','Methods'],s:['Lean','VSM','5S','SMED','Kanban','MRP','PIC','PDP','Recherche opérationnelle']},
+ {t:['Conception','Design'],s:['Creo','SolidWorks']}
+];
+const CERTS=[
+ {s:'go',t:'INSIDE LVMH – Operations & Supply Chain, Retail & Client Experience',l:['En cours · oct. – déc. 2026','In progress · Oct – Dec 2026']},
+ {s:'',t:'SAP Supply Chain',l:['À venir','Upcoming']},
+ {s:'',t:'Lean Six Sigma White Belt',l:['À venir','Upcoming']},
+ {s:'',t:'Microsoft Power BI',l:['À venir','Upcoming']},
+ {s:'',t:'Anthropic Academy – IA',l:['À venir','Upcoming']}
+];
+/* ====== fin du contenu ====== */
+
+const EN={'Excel avancé':'Advanced Excel','Contrôle qualité':'Quality control','Production':'Production','Gestion des stocks':'Inventory management','Inventaire':'Stocktaking','Logistique':'Logistics','Amélioration continue':'Continuous improvement','Recherche opérationnelle':'Operations research','Optimisation':'Optimisation','Simulation Monte Carlo':'Monte Carlo simulation','Statistiques':'Statistics','IA appliquée aux opérations':'AI for operations','Travail en équipe':'Teamwork','Rigueur':'Rigour','Coordination':'Coordination','IA':'AI','Analyse de données':'Data analysis','Conception d\'IHM':'UI design','Poster scientifique':'Scientific poster','Programmation linéaire':'Linear programming','Modélisation':'Modelling','Excel / Solveur':'Excel / Solver'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L=0;try{if(localStorage.getItem('lang')==='en')L=1}catch(e){}
+const tr=w=>L&&EN[w]?EN[w]:w;
+const F=[['Problème','Problem'],['Action','Action'],['Résultat','Result']];
+
+function barcode(str){
+  let h=0,x=0,out='';for(const c of str)h=(h*31+c.charCodeAt(0))>>>0;
+  while(x<104){h=(h*1103515245+12345)>>>0;const w=1+(h>>>28)%3;out+=`<rect x="${x}" y="0" width="${w}" height="34"/>`;x+=w+1+((h>>>24)&1)}
+  return `<svg viewBox="0 0 110 34" preserveAspectRatio="none">${out}</svg>`;
+}
+
+function render(){
+  $('rail').innerHTML=PROJECTS.map(p=>`
+   <article class="label">
+    <div class="lt"><span>${esc(p.kind[L])}</span><b>${esc(p.tag[L])}</b></div>
+    <div class="pic">${ICONS[p.icon]}<img src="${esc(p.img)}" alt="" onerror="this.remove()"></div>
+    <h3>${esc(p.t[L])}</h3>
+    <div class="fields"><div><span>${F[0][L]}</span>${esc(p.pb[L])}</div><div><span>${F[1][L]}</span>${esc(p.did[L])}</div><div><span>${F[2][L]}</span>${esc(p.res[L])}</div></div>
+    <div class="lb"><div class="chips">${p.tools.map(t=>`<span>${esc(tr(t))}</span>`).join('')}</div><div class="bc">${barcode(p.code)}${esc(p.code)}</div></div>
+   </article>`).join('');
+  $('xpList').innerHTML=EXPS.map((e,i)=>`
+   <li class="rv"><button class="xb" data-i="${i}"><div class="w">${esc(e.w[L])}</div><div><h3>${esc(e.t[L])}</h3><p class="o">${esc(e.o)}</p><p class="d">${esc(e.d[L])}</p><span class="more">${L?'See details':'Voir le détail'}</span></div><span class="go" aria-hidden="true">→</span></button></li>`).join('');
+  if(cur>=0)fill(cur);
+  $('skList').innerHTML=SKILLS.map(g=>`<div class="rv"><h3>${esc(g.t[L])}</h3><div>${g.s.map(s=>`<span>${esc(tr(s))}</span>`).join('')}</div></div>`).join('');
+  const all=SKILLS.flatMap(g=>g.s).map(tr), half=Math.ceil(all.length/2);
+  const row=a=>{const h=a.map(s=>`<span>${esc(s)}</span>`).join('');return h+h+h};
+  $('r1').innerHTML=row(all.slice(0,half));$('r2').innerHTML=row(all.slice(half));
+  $('certList').innerHTML=CERTS.map(c=>`<li class="rv"><b>${esc(c.t)}</b><span class="s ${c.s}">${esc(c.l[L])}</span></li>`).join('');
+  observe();
+}
+
+/* Langue */
+const fixed=[...document.querySelectorAll('[data-en]')];
+fixed.forEach(el=>el.dataset.fr=el.innerHTML);
+function applyLang(){
+  fixed.forEach(el=>el.innerHTML=L?el.dataset.en:el.dataset.fr);
+  document.documentElement.lang=L?'en':'fr';
+  $('lang').textContent=L?'FR':'EN';$('lang').setAttribute('aria-label',L?'Passer en français':'Switch to English');
+  render();layout();
+}
+$('lang').addEventListener('click',()=>{L=1-L;try{localStorage.setItem('lang',L?'en':'fr')}catch(e){}applyLang()});
+
+/* Apparitions */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+function observe(){document.querySelectorAll('.rv:not(.in)').forEach(el=>io.observe(el))}
+
+/* Projets : défilement horizontal sur grand écran */
+const sec=$('projets'),pin=$('pin'),rail=$('rail');
+let hsOn=false,hsDist=0;
+function setupHS(){
+  hsOn=!reduce&&innerWidth>900&&innerHeight>700;
+  sec.classList.toggle('hs',hsOn);
+  rail.style.transform='';
+  if(hsOn){hsDist=Math.max(0,rail.scrollWidth-pin.clientWidth+40);sec.style.height=(innerHeight+hsDist)+'px'}
+  else sec.style.height='';
+}
+
+/* La route */
+const svg=$('route'),bgp=$('bgp'),fgp=$('fgp'),dots=$('dots'),pkg=$('pkg');
+const secs=[...document.querySelectorAll('main section')];
+let total=0,samples=[],nodeL=[],docH=0;
+function build(){
+  const g=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g'))||120;
+  docH=document.documentElement.scrollHeight;
+  svg.setAttribute('width',g);svg.setAttribute('height',docH);svg.setAttribute('viewBox',`0 0 ${g} ${docH}`);
+  const cx=g/2, pts=secs.map(s=>({x:cx,y:s.offsetTop+(s.dataset.oy?+s.dataset.oy:(hsOn&&s===sec?100:108))}));
+  let d=`M${cx} 70 L${pts[0].x} ${pts[0].y}`;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dy=b.y-a.y,w=(i%2?1:-1)*g*.34;
+    d+=` C${a.x+w} ${a.y+dy*.3} ${b.x+w} ${a.y+dy*.7} ${b.x} ${b.y}`}
+  bgp.setAttribute('d',d);fgp.setAttribute('d',d);
+  total=fgp.getTotalLength();samples=[];
+  for(let l=0;l<=total;l+=5)samples.push([l,fgp.getPointAtLength(l).y]);
+  samples.push([total,fgp.getPointAtLength(total).y]);
+  nodeL=pts.map(p=>{const s=samples.find(s=>s[1]>=p.y-1);return s?s[0]:total});
+  dots.innerHTML=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="7"/>`).join('');
+  fgp.style.strokeDasharray=total;
+}
+function lenAt(y){let lo=0,hi=samples.length-1;while(lo<hi){const m=(lo+hi)>>1;if(samples[m][1]<y)lo=m+1;else hi=m}return samples[lo][0]}
+
+/* Boucle de scroll */
+const n1=$('n1'),n2=$('n2'),ph=$('photo'),r1=$('r1'),r2=$('r2'),bar=$('bar'),ct=$('contact');
+const navA=[...document.querySelectorAll('nav a')];
+let ticking=false;
+function frame(){
+  ticking=false;
+  const y=scrollY,vh=innerHeight,max=document.documentElement.scrollHeight-vh;
+  bar.style.transform=`scaleX(${max>0?y/max:0})`;
+  /* route + colis */
+  if(samples.length){
+    const L2=y>=max-4?total:lenAt(y+vh*.55);
+    fgp.style.strokeDashoffset=total-L2;
+    const p=fgp.getPointAtLength(L2);pkg.setAttribute('transform',`translate(${p.x} ${p.y})`);
+    [...dots.children].forEach((c,i)=>c.classList.toggle('on',L2>=nodeL[i]-1));
+    ct.classList.toggle('done',L2>=total-1);
+  }
+  if(!reduce){
+    /* accueil : le nom s'écarte */
+    if(y<vh*1.2){n1.style.transform=`translateX(${-y*.35}px)`;n2.style.transform=`translateX(${y*.25}px)`;ph.style.transform=`translateY(${y*.18}px) rotate(${y*.012}deg)`}
+    /* tapis roulant des compétences */
+    const o=y*.35;r1.style.transform=`translateX(${-(o%(r1.scrollWidth/3))}px)`;r2.style.transform=`translateX(${(o%(r2.scrollWidth/3))-r2.scrollWidth/3}px)`;
+  }
+  /* projets horizontaux */
+  if(hsOn){const p=Math.min(1,Math.max(0,(y-sec.offsetTop)/hsDist));rail.style.transform=`translateX(${-p*hsDist}px)`}
+  /* menu actif */
+  let cur='';secs.forEach(s=>{if(s.offsetTop<=y+vh*.4)cur=s.id});
+  navA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));
+}
+const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}};
+function layout(){setupHS();build();frame()}
+addEventListener('scroll',req,{passive:true});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120)});
+const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(layout,120)});ro.observe(document.querySelector('main'));
+
+/* Panneau de détail des expériences */
+const dlg=$('dlg');let cur=-1,lastFocus=null;
+const H=[['Missions','Missions'],['Ce que j\'ai appris','What I learned'],['Compétences mobilisées','Skills used']];
+function fill(i){
+  const e=EXPS[i];
+  $('dN').textContent=(L?'Stopover ':'Escale ')+(i+1)+' / '+EXPS.length;
+  $('dB').innerHTML=`<div class="w">${esc(e.w[L])}</div><h3 id="dT">${esc(e.t[L])}</h3><p class="o">${esc(e.o)}</p>
+   <div class="gal">${(e.imgs||[]).map(g=>`<figure><img src="${esc(g.src)}" alt="${esc(g.c[L])}" onerror="this.closest('figure').remove()"><figcaption>${esc(g.c[L])}</figcaption></figure>`).join('')}</div>
+   <p class="lead2">${esc(e.d[L])}</p>
+   <h4>${H[0][L]}</h4><ul>${e.m.map(x=>`<li>${esc(x[L])}</li>`).join('')}</ul>
+   <h4>${H[1][L]}</h4><p class="lead2">${esc(e.a[L])}</p>
+   <h4>${H[2][L]}</h4><div class="tags">${e.k.map(x=>`<span>${esc(tr(x))}</span>`).join('')}</div>`;
+  $('dB').scrollTop=0;
+  $('dClose').setAttribute('aria-label',L?'Close':'Fermer');
+}
+function openD(i){cur=i;fill(i);lastFocus=document.activeElement;dlg.classList.add('open');dlg.setAttribute('aria-hidden','false');document.body.classList.add('lock');$('dClose').focus()}
+function closeD(){cur=-1;dlg.classList.remove('open');dlg.setAttribute('aria-hidden','true');document.body.classList.remove('lock');lastFocus&&lastFocus.focus()}
+$('xpList').addEventListener('click',e=>{const b=e.target.closest('.xb');if(b)openD(+b.dataset.i)});
+$('veil').addEventListener('click',closeD);$('dClose').addEventListener('click',closeD);
+$('dPrev').addEventListener('click',()=>{cur=(cur-1+EXPS.length)%EXPS.length;fill(cur)});
+$('dNext').addEventListener('click',()=>{cur=(cur+1)%EXPS.length;fill(cur)});
+addEventListener('keydown',e=>{if(cur<0)return;if(e.key==='Escape')closeD();else if(e.key==='ArrowRight')$('dNext').click();else if(e.key==='ArrowLeft')$('dPrev').click();
+  else if(e.key==='Tab'){const f=[...dlg.querySelectorAll('button')];if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
+
+/* Menu mobile */
+const nav=$('nav'),bg=$('burger');
+bg.addEventListener('click',()=>{bg.setAttribute('aria-expanded',nav.classList.toggle('open'))});
+nav.addEventListener('click',e=>{if(e.target.tagName==='A'){nav.classList.remove('open');bg.setAttribute('aria-expanded',false)}});
+
+$('yr').textContent=new Date().getFullYear();
+applyLang();
+document.fonts&&document.fonts.ready.then(layout);
+}
+</script>
+</body>
+</html>
