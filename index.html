@@ -267,8 +267,8 @@ body.lock{overflow:hidden}
 .man{border-top:2px solid var(--ink);margin:0;padding:0}
 .man li{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid var(--soft)}
 .man b{font:700 clamp(20px,2.4vw,28px)/1.15 Archivo,sans-serif;font-stretch:80%}
-.man .s{flex:none;font-size:13px;font-weight:700;padding:5px 12px;border:2px solid var(--blue);color:var(--blue)}
-.man .s.go{background:var(--blue);color:#fff}
+.man .vc{display:block;margin-top:6px;font-weight:600;font-size:14px}.man li>div{flex:1}.man .s{flex:none;white-space:nowrap;font-size:13px;font-weight:700;padding:5px 12px;border:2px solid var(--blue);color:var(--blue)}
+.man .s.ok{background:var(--blue);color:#fff}
 </style>
 <section id="certifications">
   <p class="stop" data-en="Quality check">Contrôle qualité</p>
@@ -402,7 +402,7 @@ const SKILLS=[
  {t:['Conception','Design'],s:['Creo','SolidWorks']}
 ];
 const CERTS=[
- {s:'go',t:'INSIDE LVMH – Operations & Supply Chain, Retail & Client Experience',l:['Obtenu · 2026','Certified · 2026']},
+ {s:'ok',t:'INSIDE LVMH – Operations & Supply Chain, Retail & Client Experience',l:['Obtenu · 28/11/2026','Certified · 28 Nov 2026'],u:'Ahmed%20Jabri%20-%20INSIDE%20LVMH%20CERTIFICATE%20-%20Track%203_page-0001.jpg'},
  {s:'',t:'SAP Supply Chain',l:['À venir','Upcoming']},
  {s:'',t:'Lean Six Sigma White Belt',l:['À venir','Upcoming']},
  {s:'',t:'Microsoft Power BI',l:['À venir','Upcoming']},
@@ -440,7 +440,7 @@ function render(){
   const all=SKILLS.flatMap(g=>g.s).map(tr), half=Math.ceil(all.length/2);
   const row=a=>{const h=a.map(s=>`<span>${esc(s)}</span>`).join('');return h+h+h};
   $('r1').innerHTML=row(all.slice(0,half));$('r2').innerHTML=row(all.slice(half));
-  $('certList').innerHTML=CERTS.map(c=>`<li class="rv"><b>${esc(c.t)}</b><span class="s ${c.s}">${esc(c.l[L])}</span></li>`).join('');
+  $('certList').innerHTML=CERTS.map(c=>`<li class="rv"><div><b>${esc(c.t)}</b>${c.u?`<a class="vc" href="${esc(c.u)}" target="_blank" rel="noopener">${L?'View certificate':'Voir le certificat'} ↗</a>`:''}</div><span class="s ${c.s}">${esc(c.l[L])}</span></li>`).join('');
   observe();
 }
 
