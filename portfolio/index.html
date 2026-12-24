@@ -188,7 +188,6 @@ nav a:hover,nav a.on{border-color:var(--blue);color:var(--blue)}
   <div class="pin" id="pin">
     <p class="stop" data-en="In transit">En transit</p>
     <h2 class="rv" data-en="Projects">Projets</h2>
-    <p class="lead rv" data-en="Every project as a shipping label: the problem, what I did, the result.">Chaque projet comme une étiquette d'expédition : le problème, ce que j'ai fait, le résultat.</p>
     <div class="rail" id="rail"></div>
   </div>
 </section>
@@ -324,50 +323,7 @@ const ICONS={
  route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7.5"/></svg>'
 };
 /* img : image du projet, dans un dossier "images" à côté de index.html (facultatif) */
-const PROJECTS=[
- {code:'AJ-GASPI-27',img:'images/anti-gaspillage.jpg',icon:'leaf',
-  tag:['En cours','In progress'],kind:['Projet personnel','Personal project'],
-  t:['Anti-gaspillage pour les commerces de Grenoble','Anti-waste for Grenoble shops'],
-  pb:['Les petits commerces jettent une partie de leurs invendus faute d\'outils pour anticiper leurs ventes.','Small shops throw away unsold goods because they lack tools to anticipate sales.'],
-  did:['J\'aide gratuitement des commerçants en analysant leurs données de ventes pour ajuster commandes et production.','I help shopkeepers for free by analysing their sales data to adjust orders and production.'],
-  res:['Collecte des données auprès des commerces prévue en janvier 2027.','Data collection with the shops planned for January 2027.'],
-  tools:['Supply chain','IA','Python','Excel']},
- {code:'AJ-NEST-26',img:'images/recherche-operationnelle.jpg',icon:'route',
-  tag:['Terminé','Done'],kind:['Cours – Recherche opérationnelle','Course – Operations research'],
-  t:['Optimisation de découpe laser (nesting)','Laser-cutting optimisation (nesting)'],
-  pb:['Des pièces mal placées sur une tôle génèrent des chutes de matière coûteuses.','Poorly placed parts on a metal sheet create costly material waste.'],
-  did:['Algorithme Python de placement des pièces (nesting) pour optimiser la découpe laser, avec carnet de bord des études de cas.','A Python placement (nesting) algorithm to optimise laser cutting, with a logbook of the case studies.'],
-  res:['Réduction des chutes de matière sur les cas étudiés.','Less material waste on the cases studied.'],
-  tools:['Python','Recherche opérationnelle','Optimisation']},
- {code:'AJ-ACCESS-26',img:'images/access.jpg',icon:'db',
-  tag:['Terminé','Done'],kind:['Projet de groupe','Group project'],
-  t:['Base Access et aide à la décision','Access database & decision support'],
-  pb:['Rendre des données de chaîne logistique exploitables par des non-spécialistes.','Making supply chain data usable by non-specialists.'],
-  did:['J\'ai conçu l\'interface (design, boutons, visuels) et rédigé les requêtes SQL d\'extraction et les indicateurs.','I designed the interface (layout, buttons, visuals) and wrote the SQL extraction queries and indicators.'],
-  res:['Application fonctionnelle avec indicateurs d\'aide à la décision, présentée en décembre 2026.','Working application with decision-support indicators, presented in December 2026.'],
-  tools:['Microsoft Access','SQL','Conception d\'IHM']},
- {code:'AJ-PROD-26',img:'images/production.jpg',icon:'gear',
-  tag:['Terminé','Done'],kind:['Cours – Organisation industrielle','Course – Industrial organisation'],
-  t:['Gestion de production et flux Kanban','Production planning & Kanban flows'],
-  pb:['Des flux mal pilotés créent surstocks et retards.','Poorly managed flows create overstock and delays.'],
-  did:['Planification PIC, PDP, MRP et ordonnancement ; simulation logistique d\'une stratégie Kanban.','PIC, MPS, MRP planning and scheduling; logistics simulation of a Kanban strategy.'],
-  res:['Flux optimisés et surstocks réduits dans la simulation.','Optimised flows and reduced overstock in the simulation.'],
-  tools:['FlexSim','Kanban','MRP','Excel']},
- {code:'AJ-AIR-26',img:'images/qualite.jpg',icon:'wave',
-  tag:['Terminé','Done'],kind:['Cours – Qualité','Course – Quality'],
-  t:['Qualité de l\'air : données capteurs','Air quality: sensor data'],
-  pb:['Repérer des pics de pollution dans un bâtiment à partir de mesures de capteurs.','Spotting pollution peaks in a building from sensor measurements.'],
-  did:['Analyse des données capteurs sous RStudio et détection des anomalies polluantes.','Sensor data analysis in RStudio and detection of pollution anomalies.'],
-  res:['Recommandations pour optimiser la ventilation.','Recommendations to optimise ventilation.'],
-  tools:['R','Statistiques','Amélioration continue']},
- {code:'AJ-MC-26',img:'images/monte-carlo.jpg',icon:'dice',
-  tag:['Terminé','Done'],kind:['Projet de groupe','Group project'],
-  t:['TP Monte Carlo','Monte Carlo lab'],
-  pb:['Étudier un modèle statistique dont la variance n\'est pas constante.','Studying a statistical model whose variance is not constant.'],
-  did:['Simulation Monte Carlo du modèle, analyse des résultats, conception du poster.','Monte Carlo simulation of the model, analysis of the results, poster design.'],
-  res:['Résultats présentés sur poster en décembre 2026.','Results presented as a poster in December 2026.'],
-  tools:['Simulation Monte Carlo','Statistiques','Poster scientifique']}
-];
+const PROJECTS=[]; /* Projets retirés : section laissée vide pour l'instant */
 /* EXPÉRIENCES – imgs : tes photos dans le dossier "images" (une photo absente est simplement masquée). */
 const EXPS=[
  {w:['Sept. – oct. 2026','Sep – Oct 2026'],t:['Étudiant coordinateur','Student coordinator'],o:'Congrès Lambda Mu 25 (IMdR) · MINATEC, Grenoble',
@@ -459,7 +415,7 @@ function observe(){document.querySelectorAll('.rv:not(.in)').forEach(el=>io.obse
 const sec=$('projets'),pin=$('pin'),rail=$('rail');
 let hsOn=false,hsDist=0;
 function setupHS(){
-  hsOn=!reduce&&innerWidth>900&&innerHeight>700;
+  hsOn=PROJECTS.length>0&&!reduce&&innerWidth>900&&innerHeight>700;
   sec.classList.toggle('hs',hsOn);
   rail.style.transform='';
   if(hsOn){hsDist=Math.max(0,rail.scrollWidth-pin.clientWidth+40);sec.style.height=(innerHeight+hsDist)+'px'}
