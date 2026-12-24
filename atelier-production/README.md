@@ -1,4 +1,4 @@
-# Atelier de production
+# Atelier 2
 
 Atelier interactif de génie industriel en français : une ligne de production animée à régler, onze outils de cours avec calculs détaillés et un formulaire.
 

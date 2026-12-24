@@ -80,4 +80,4 @@ details[open] summary{background:#fff;color:#0b4650}
 .large .saisie{min-width:560px}.large .rang,.rang+p{margin-top:8px}
 .bl{grid-template-columns:92px minmax(0,1fr) 66px}.bl b{white-space:nowrap}
 .enonce .large .saisie{min-width:0;width:100%}.enonce .large td,.enonce .large th{padding-inline:4px}
-.signe{font-weight:700;color:var(--jaune)}footer p{margin:0 0 6px}footer a{color:inherit}#porte{max-width:360px}
+.signe{flex:none;display:flex;align-items:center;white-space:pre;min-height:44px;margin:0 max(4vw,16px) 0 auto;padding:0 14px;border:2px solid var(--jaune);border-radius:6px;color:var(--jaune);font-weight:700;text-decoration:none}.signe:hover{background:var(--jaune);color:#10262c}.tete nav{flex:1;min-width:0}@media(max-width:640px){.signe{padding:0 10px}.signe span{display:none}}footer p{margin:0 0 6px}footer a{color:inherit}#porte{max-width:360px}
