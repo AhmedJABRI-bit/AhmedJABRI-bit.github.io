@@ -166,6 +166,7 @@ nav a:hover,nav a.on{border-color:var(--blue);color:var(--blue)}
 .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:24px}
 .hs .rail{display:flex;gap:28px;flex:1;min-height:0;will-change:transform;padding-right:40px}
 .label{background:var(--bg);border:2px solid var(--ink);display:flex;flex-direction:column}
+.label.empty{min-height:280px;max-width:540px}
 .hs .label{flex:none;width:min(540px,72vw);max-height:100%}
 .lt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:2px solid var(--ink);font-size:13px;font-weight:600}
 .lt b{background:var(--ink);color:var(--bg);padding:2px 8px}
@@ -376,7 +377,8 @@ function barcode(str){
 }
 
 function render(){
-  $('rail').innerHTML=PROJECTS.map(p=>`
+  $('rail').innerHTML=PROJECTS.length?'':'<article class="label empty" aria-hidden="true"></article>';
+  if(PROJECTS.length)$('rail').innerHTML=PROJECTS.map(p=>`
    <article class="label">
     <div class="lt"><span>${esc(p.kind[L])}</span><b>${esc(p.tag[L])}</b></div>
     <div class="pic">${ICONS[p.icon]}<img src="${esc(p.img)}" alt="" onerror="this.remove()"></div>
