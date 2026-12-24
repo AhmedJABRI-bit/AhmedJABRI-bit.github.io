@@ -78,9 +78,9 @@ nav a:hover,nav a.on{border-color:var(--blue);color:var(--blue)}
 #route .fgp{stroke:var(--blue);stroke-width:3;fill:none;stroke-linecap:round}
 #route circle{fill:var(--bg);stroke:var(--soft);stroke-width:3;transition:fill .3s,stroke .3s}
 #route circle.on{fill:var(--blue);stroke:var(--blue)}
-#pkg rect{fill:var(--blue)}#pkg path{stroke:var(--bg);stroke-width:1.6}
+#pkg .bx{fill:var(--blue)}#pkg .lid{fill:var(--blue);stroke:var(--bg);stroke-width:2}#pkg .tp{stroke:var(--bg);stroke-width:2.4;fill:none}#pkg .sh{fill:var(--ink);opacity:.12}
 </style>
-<svg id="route" aria-hidden="true"><path class="bgp" id="bgp"/><path class="fgp" id="fgp"/><g id="dots"></g><g id="pkg"><rect x="-9" y="-9" width="18" height="18" rx="2"/><path d="M-9 0H9M0-9V9"/></g></svg>
+<svg id="route" aria-hidden="true"><path class="bgp" id="bgp"/><path class="fgp" id="fgp"/><g id="dots"></g><g id="pkg"><ellipse class="sh" cx="0" cy="17" rx="14" ry="3"/><g id="pkgB"><rect class="bx" x="-14" y="-10" width="28" height="24" rx="2"/><rect class="lid" x="-16" y="-15" width="32" height="8" rx="2"/><path class="tp" d="M0-15V14M-7 4h14"/></g></g></svg>
 
 <main>
 <!-- ============ ACCUEIL ============ -->
@@ -457,7 +457,7 @@ function frame(){
   if(samples.length){
     const L2=y>=max-4?total:lenAt(y+vh*.55);
     fgp.style.strokeDashoffset=total-L2;
-    const p=fgp.getPointAtLength(L2);pkg.setAttribute('transform',`translate(${p.x} ${p.y})`);
+    const p=fgp.getPointAtLength(L2),k=svg.getAttribute('width')<80?.8:1.4;pkg.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${k})`);$('pkgB').setAttribute('transform',`rotate(${(Math.sin(L2/40)*7).toFixed(2)})`);
     [...dots.children].forEach((c,i)=>c.classList.toggle('on',L2>=nodeL[i]-1));
     ct.classList.toggle('done',L2>=total-1);
   }
