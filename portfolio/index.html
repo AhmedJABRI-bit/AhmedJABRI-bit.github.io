@@ -76,8 +76,8 @@ nav a:hover,nav a.on{border-color:var(--blue);color:var(--blue)}
 #route{position:absolute;top:0;left:0;pointer-events:none;z-index:1;overflow:visible}
 #route .bgp{stroke:var(--soft);stroke-width:3;fill:none;stroke-dasharray:2 9;stroke-linecap:round}
 #route .fgp{stroke:var(--blue);stroke-width:3;fill:none;stroke-linecap:round}
-#route circle{fill:var(--bg);stroke:var(--soft);stroke-width:3;transition:fill .3s,stroke .3s}
-#route circle.on{fill:var(--blue);stroke:var(--blue)}
+#route circle{fill:var(--bg);stroke:var(--soft);stroke-width:3;transition:fill .4s,stroke .4s,r .4s cubic-bezier(.3,1.8,.5,1)}
+#route circle.on{fill:var(--blue);stroke:var(--blue);r:9px}
 #pkg .bx{fill:var(--blue)}#pkg .lid{fill:var(--blue);stroke:var(--bg);stroke-width:2}#pkg .tp{stroke:var(--bg);stroke-width:2.4;fill:none}#pkg .sh{fill:var(--ink);opacity:.12}
 </style>
 <svg id="route" aria-hidden="true"><path class="bgp" id="bgp"/><path class="fgp" id="fgp"/><g id="dots"></g><g id="pkg"><ellipse class="sh" cx="0" cy="17" rx="14" ry="3"/><g id="pkgB"><rect class="bx" x="-14" y="-10" width="28" height="24" rx="2"/><rect class="lid" x="-16" y="-15" width="32" height="8" rx="2"/><path class="tp" d="M0-15V14M-7 4h14"/></g></g></svg>
@@ -453,14 +453,8 @@ function frame(){
   ticking=false;
   const y=scrollY,vh=innerHeight,max=document.documentElement.scrollHeight-vh;
   bar.style.transform=`scaleX(${max>0?y/max:0})`;
-  /* route + colis */
-  if(samples.length){
-    const L2=y>=max-4?total:lenAt(y+vh*.55);
-    fgp.style.strokeDashoffset=total-L2;
-    const p=fgp.getPointAtLength(L2),k=svg.getAttribute('width')<80?.8:1.4;pkg.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${k})`);$('pkgB').setAttribute('transform',`rotate(${(Math.sin(L2/40)*7).toFixed(2)})`);
-    [...dots.children].forEach((c,i)=>c.classList.toggle('on',L2>=nodeL[i]-1));
-    ct.classList.toggle('done',L2>=total-1);
-  }
+  /* route + colis : la cible suit le scroll, l'affichage la rejoint en douceur */
+  if(samples.length){tgtL=y>=max-4?total:lenAt(y+vh*.55);if(!ease)ease=requestAnimationFrame(glide)}
   if(!reduce){
     /* accueil : le nom s'écarte */
     if(y<vh*1.2){n1.style.transform=`translateX(${-y*.35}px)`;n2.style.transform=`translateX(${y*.25}px)`;ph.style.transform=`translateY(${y*.18}px) rotate(${y*.012}deg)`}
@@ -472,6 +466,21 @@ function frame(){
   /* menu actif */
   let cur='';secs.forEach(s=>{if(s.offsetTop<=y+vh*.4)cur=s.id});
   navA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));
+}
+let curL=-1,tgtL=0,ease=0,vel=0,tilt=0;
+function glide(){
+  ease=0;if(!samples.length)return;
+  if(curL<0||reduce)curL=tgtL;
+  const prev=curL;curL+=(tgtL-curL)*.09;if(Math.abs(tgtL-curL)<.3)curL=tgtL;
+  vel+=((curL-prev)-vel)*.2;tilt+=(Math.max(-16,Math.min(16,vel*1.6))-tilt)*.15;
+  const t=performance.now()/1000,bob=Math.abs(vel)>.2?Math.sin(t*14)*1.4:0;
+  fgp.style.strokeDashoffset=total-curL;
+  const p=fgp.getPointAtLength(curL),k=svg.getAttribute('width')<80?.8:1.4;
+  pkg.setAttribute('transform',`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) scale(${k})`);
+  $('pkgB').setAttribute('transform',`translate(0 ${bob.toFixed(2)}) rotate(${tilt.toFixed(2)})`);
+  [...dots.children].forEach((c,i)=>c.classList.toggle('on',curL>=nodeL[i]-1));
+  ct.classList.toggle('done',curL>=total-1);
+  if(curL!==tgtL||Math.abs(tilt)>.05)ease=requestAnimationFrame(glide);
 }
 const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}};
 function layout(){setupHS();build();frame()}
