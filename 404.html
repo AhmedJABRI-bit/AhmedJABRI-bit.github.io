@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page introuvable</title>
+<script>
+// Les fichiers du portfolio étaient à la racine : les anciens liens (CV.pdf, etc.) mènent à leur nouvelle place.
+if (/^\/[^/]+\.(pdf|jpg|png)$/i.test(location.pathname)) location.replace('/portfolio' + location.pathname);
+</script>
+</head>
+<body><p>Cette page n’existe pas. <a href="/portfolio/">Portfolio</a> · <a href="/atelier-production/">Atelier de production</a></p></body>
+</html>
