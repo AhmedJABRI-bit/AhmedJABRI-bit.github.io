@@ -36,8 +36,7 @@ const DEF = () => ({
   mrp: { sem: 8, art: [['Vélo', 'Roue:2 Cadre:1', 1, 10, 0, 0], ['Roue', 'Rayon:32 Jante:1', 1, 40, 10, 50], ['Cadre', '', 3, 25, 5, 20], ['Jante', '', 2, 60, 0, 100], ['Rayon', '', 1, 2000, 200, 1000]].map(([nom, comp, delai, stock, secu, lot]) => ({ nom, comp, delai, stock, secu, lot })), pdp: [{ nom: 'Vélo', q: '0 0 0 0 40 0 60 50' }, { nom: 'Roue', q: '0 0 0 10 0 0 10 0' }] },
   attente: { lam: 22, mu: 12, c: 2, cs: 18, ca: 12 },
   pl: { but: 'max', c1: 40, c2: 30, k: [[2, 1, '≤', 100], [1, 1, '≤', 80], [1, 0, '≤', 40]].map(([a, b, s, r]) => ({ a, b, s, r })) },
-  abc: { sa: 80, sb: 95, t: [['Moteur', 120, 85], ['Vérin', 90, 62], ['Capteur', 340, 9], ['Courroie', 210, 7.5], ['Joint', 2600, 0.4], ['Vis M6', 9000, 0.05], ['Roulement', 150, 12], ['Carter', 45, 22], ['Câble', 400, 1.8], ['Voyant', 160, 2.1]].map(([nom, q, p]) => ({ nom, q, p })) },
-  exam: { n: 5, mat: ['equilibrage', 'ordonnancement', 'stocks', 'pert', 'qualite', 'trs', 'previsions', 'mrp', 'attente', 'pl', 'abc'], cours: null, hist: [] }
+  abc: { sa: 80, sb: 95, t: [['Moteur', 120, 85], ['Vérin', 90, 62], ['Capteur', 340, 9], ['Courroie', 210, 7.5], ['Joint', 2600, 0.4], ['Vis M6', 9000, 0.05], ['Roulement', 150, 12], ['Carter', 45, 22], ['Câble', 400, 1.8], ['Voyant', 160, 2.1]].map(([nom, q, p]) => ({ nom, q, p })) }
 });
 const CLE = 'atelier-production-plus-1';
 let S = DEF();
@@ -262,35 +261,6 @@ const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase
 function listeFormules(q) { const k = plat(q.trim()), G = FORMULES.map(([id, n, L]) => [id, n, L.filter(x => !k || plat(n + ' ' + x.join(' ')).includes(k))]).filter(g => g[2].length);
   return G.length ? G.map(([id, n, L]) => `<section><h3>${n}</h3><dl class="fo">${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><a class="vers" href="#${id}">Ouvrir l’outil</a></section>`).join('') : '<p>Aucune formule ne correspond. Essaie un mot plus court.</p>'; }
 
-// ===== Examen blanc =====
-const nomT = id => T[id].nom;
-function enonce(id, d) { // réutilise le formulaire de l'outil, puis remplace chaque champ par sa valeur
-  const g = S[id]; S[id] = d; const b = document.createElement('div'); b.innerHTML = T[id].form(d); S[id] = g;
-  b.querySelectorAll('select').forEach(x => x.replaceWith(Object.assign(document.createElement('b'), { textContent: x.selectedOptions[0].textContent })));
-  b.querySelectorAll('input,textarea').forEach(x => { const s = document.createElement(x.tagName === 'TEXTAREA' ? 'pre' : 'b'); s.textContent = x.tagName === 'TEXTAREA' ? x.value : x.getAttribute('value') || '–'; x.replaceWith(s); });
-  b.querySelectorAll('th').forEach(x => x.removeAttribute('style')); b.querySelectorAll('button,.x,#lm').forEach(x => x.remove()); b.querySelectorAll('.rang,.seg').forEach(x => x.remove()); return `<div class="enonce pile">${b.innerHTML}</div>`;
-}
-const juste = (rep, [, v, tol]) => { const x = lire(rep ?? ''); return isFinite(x) && Math.abs(x - v) <= tol + 1e-6; };
-const questions = q => T[q.id].exo.q(T[q.id].calc(q.d), q.d);
-const mmss = s => `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, '0')}`;
-function vueExamen() {
-  const e = S.exam, E = e.cours;
-  if (!E) { const H = e.hist, par = {}; H.forEach(h => h.r.forEach(([id, a, b]) => { const p = par[id] ||= [0, 0]; p[0] += a; p[1] += b; }));
-    const L = Object.entries(par).filter(([id]) => T[id]).map(([id, [a, b]]) => [id, a / b]).sort((a, b) => a[1] - b[1]);
-    return `<div class="duo"><div class="pile"><p>Des exercices tirés au hasard, un chronomètre, une note sur 20 et la correction détaillée.</p>
-    <div><h3>Matières au programme</h3><div class="rang">${Object.keys(T).map(id => `<label class="coche"><input type="checkbox" id="ex-${id}" data-m="${id}"${e.mat.includes(id) ? ' checked' : ''}>${nomT(id)}</label>`).join('')}</div></div>
-    <div><h3>Format</h3><div class="seg" role="group" aria-label="Format">${[[3, 15], [5, 30], [8, 60]].map(([n, m]) => `<button data-a="format" data-i="${n}" aria-pressed="${e.n === n}">${n} exercices, ${m} min</button>`).join('')}</div></div>
-    <div class="rang"><button class="pri" data-a="debut"${e.mat.length ? '' : ' disabled'}>Commencer l’examen</button></div></div>
-    <div class="pile">${H.length ? `<p class="verdict">Dernière note : ${f(H.at(-1).n)}/20</p><section><h3>Tes notes</h3><div class="barres">${H.slice(-8).map(h => `<div class="bl"><span>${esc(h.d)}</span><div class="bb"><i style="width:${h.n * 5}%;background:var(${h.n >= 10 ? '--trav' : '--acc'})"></i></div><b>${f(h.n)}</b></div>`).join('')}</div></section><section><h3>Réussite par matière, la plus faible d’abord</h3><div class="barres">${L.map(([id, x]) => `<div class="bl"><span><a href="#${id}">${nomT(id)}</a></span><div class="bb"><i style="width:${x * 100}%;background:var(${x < .5 ? '--acc' : '--trav'})"></i></div><b>${pc(x, 0)}</b></div>`).join('')}</div></section><div class="rang"><button data-a="oubli">Effacer mes notes</button></div>` : `<p class="verdict">Aucune note pour l’instant</p><p class="mute">Après ton premier examen, tu verras ici tes notes et les matières à retravailler.</p>`}</div></div>`; }
-  const B = E.q.map(q => questions(q)), fini = E.fini;
-  return `${fini ? `<p class="verdict">${f(E.note)}/20${E.note >= 16 ? ' : tu maîtrises' : E.note >= 10 ? ' : la base est là' : ' : reprends les corrections une par une'}</p>` : `<p id="chrono" role="timer"></p>`}
-  ${E.q.map((q, i) => `<section class="copie"><h3>Exercice ${i + 1} : ${nomT(q.id)}${fini ? ` (${B[i].filter((x, k) => juste(q.rep[k], x)).length}/${B[i].length})` : ''}</h3><p class="mute">${T[q.id].sous}</p>${enonce(q.id, q.d)}<div class="exo"><div class="champs">${B[i].map((x, k) => `<label>${x[0]}<input id="ex-${i}-${k}" data-x="${i}" data-y="${k}" inputmode="decimal" autocomplete="off" value="${esc(q.rep[k] ?? '')}"${fini ? ' readonly' : ''}>${fini ? `<b>${juste(q.rep[k], x) ? 'Juste' : 'Attendu : ' + f(x[1], Math.abs(x[1]) < 1 ? 4 : Math.abs(x[1]) < 100 ? 3 : 1)}</b>` : ''}</label>`).join('')}</div>${fini ? `<div class="rang"><button data-a="detail" data-i="${i}">Voir le calcul complet</button></div>` : ''}</div></section>`).join('')}
-  <div class="rang">${fini ? '<button class="pri" data-a="quitex">Terminer et voir mes notes</button>' : '<button class="pri" data-a="rendrex">Rendre ma copie</button><button data-a="quitex">Abandonner</button>'}</div>`;
-}
-function corriger() { const E = S.exam.cours; if (!E || E.fini) return; let t = 0; const r = E.q.map(q => { const Q = questions(q), a = Q.filter((x, k) => juste(q.rep[k], x)).length; t += a / Q.length; return [q.id, a, Q.length]; });
-  E.fini = true; E.note = Math.round(t / E.q.length * 200) / 10; const d = new Date(); S.exam.hist.push({ d: `${d.getDate()}/${d.getMonth() + 1}`, n: E.note, r }); S.exam.hist = S.exam.hist.slice(-40); garder(); if (S.tab === 'examen') { rendre(); scrollTo(0, 0); } }
-setInterval(() => { const E = S.exam?.cours; if (!E || E.fini) return; const s = (E.fin - Date.now()) / 1000; if (s <= 0) return corriger(); const c = $('#chrono'); if (c) c.textContent = `Il te reste ${mmss(s)}`; }, 500);
-
 // ===== Ligne : scène animée =====
 let L = null, vus = new Map(), geo = null, pause = matchMedia('(prefers-reduced-motion: reduce)').matches, dernier = 0, bilan = null;
 const toile = $('#toile'), cx = toile.getContext('2d');
@@ -417,15 +387,37 @@ function carteExo(id) {
   return `<section class="exo"><div><h3 style="margin:0 0 4px">À toi de calculer</h3><p>L’énoncé est dans les données saisies. ${id === 'pert' ? 'Les durées sont symétriques, la moyenne se lit tout de suite.' : ''}</p></div><div class="champs">${Q.map(([t], i) => `<label>${t}<input id="exo-${id}-${i}" data-e="${i}" inputmode="decimal" autocomplete="off" value="${esc(e.rep[i] ?? '')}"></label>`).join('')}</div><p class="res" id="exores" role="status"></p><div class="rang"><button class="pri" data-a="verif">Vérifier</button><button data-a="corr">${e.vu ? 'Cacher la correction' : 'Voir la correction'}</button><button data-a="exo">Autre énoncé</button><button data-a="finexo">Reprendre mes données</button></div></section>`;
 }
 
+// ===== Espace privé : contenu chiffré (AES-256-GCM), déchiffré dans le navigateur avec le mot de passe =====
+let extra = null;
+const JETON = 'atelier-prive', oct = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)), b64 = u => btoa(String.fromCharCode(...u));
+const vuePrive = () => `<div><h2>Accès privé</h2><p class="mute">Cette partie est réservée à Ahmed Jabri.</p></div>${extra ? '<div class="rang"><button data-a="fermer">Verrouiller</button></div>' : '<form id="porte" class="pile"><input type="text" name="username" autocomplete="username" value="atelier" hidden><label>Mot de passe<input id="mdp" type="password" autocomplete="current-password" required></label><p class="err" id="refus" role="alert" hidden></p><div class="rang"><button class="pri">Ouvrir</button></div></form>'}`;
+async function cle(mdp, c) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(mdp.trim().normalize('NFC')), 'PBKDF2', false, ['deriveBits']); return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: oct(c.sel), iterations: c.tours }, k, 256)); }
+async function ouvrir(donner) { // donner(coffre) renvoie la clé ; échoue si elle est fausse
+  const rep = await fetch('prive.json', { cache: 'no-cache' }); if (!rep.ok) throw new Error('reseau');
+  const c = await rep.json(), brut = await donner(c), k = await crypto.subtle.importKey('raw', brut, 'AES-GCM', false, ['decrypt']);
+  const code = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: oct(c.iv) }, k, oct(c.data)));
+  extra = new Function('$', 'esc', 'f', 'pc', 'lire', 'clone', 'T', 'DEF', 'S', 'rendre', 'garder', code)($, esc, f, pc, lire, clone, T, DEF, () => S, rendre, garder);
+  Object.assign(A, extra.actions); VUES.push(...Object.keys(extra.vues));
+  for (const [id, nom] of Object.entries(extra.noms)) document.querySelectorAll('.tete a[href="#ligne"]').forEach(a => a.after(Object.assign(document.createElement('a'), { href: '#' + id, textContent: nom })));
+  try { sessionStorage.setItem(JETON, b64(brut)); } catch { }
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'porte') return; e.preventDefault();
+  const b = e.target.querySelector('button'), r = $('#refus'), m = $('#mdp').value; b.disabled = true; b.textContent = 'Ouverture'; r.hidden = true;
+  try { await ouvrir(c => cle(m, c)); location.hash = Object.keys(extra.vues)[0]; }
+  catch (x) { r.textContent = x.name === 'OperationError' ? 'Mot de passe incorrect.' : 'Impossible d’ouvrir cette partie. Vérifie ta connexion et réessaie.'; r.hidden = false; b.disabled = false; b.textContent = 'Ouvrir'; $('#mdp').select(); }
+});
+
 // ===== Rendu =====
-const vue = $('#vue'), VUES = ['ligne', 'examen', 'formulaire', ...Object.keys(T)];
+const vue = $('#vue'), VUES = ['ligne', 'prive', 'formulaire', ...Object.keys(T)];
 let cache = null;
 function rendre() { // tout l'onglet
   const id = S.tab; document.querySelectorAll('.tete a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   $('#scene').hidden = id !== 'ligne';
   if (id === 'formulaire') { vue.innerHTML = `<div><h2>Formulaire</h2><p class="mute">Les formules des douze outils, à relire avant un contrôle.</p></div><label>Chercher une formule<input id="cherche" type="search" autocomplete="off" placeholder="marge, Wilson, Cpk"></label><div class="forms" id="fl">${listeFormules('')}</div>`; return; }
-  if (id === 'examen') { vue.innerHTML = `<div><h2>Examen blanc</h2></div>${vueExamen()}`; return; }
+  if (id === 'prive') { vue.innerHTML = vuePrive(); return; }
+  if (extra?.vues[id]) { vue.innerHTML = extra.vues[id](); return; }
   if (id === 'ligne') { vue.innerHTML = `<div id="mission"></div><div class="duo"><div id="form">${formLigne()}</div><div class="pile" id="out"></div></div>`; relancer(); faits0 = L.fait; majBoutons(); }
   else { const t = T[id]; vue.innerHTML = `<div><h2>${t.titre}</h2><p class="mute">${t.sous}</p></div><div class="duo"><div class="pile" id="form">${t.form(S[id])}<div class="rang">${S.exo[id] ? '' : `<button class="pri" data-a="exo">M’entraîner sur un énoncé</button><button data-a="exemple">Remettre l’exemple</button>`}</div></div><div class="pile"><div id="exo">${carteExo(id)}</div><div class="pile" id="out"></div></div></div>`; }
   sortie();
@@ -446,13 +438,10 @@ const majLigne = () => { clearTimeout(tl); tl = setTimeout(() => { if (S.tab !==
 
 // ===== Actions =====
 const A = {
-  courbeligne: courbeLigne,
+  courbeligne: courbeLigne, fermer: () => { try { sessionStorage.removeItem(JETON); } catch { } location.hash = 'ligne'; location.reload(); },
   sauver: () => { const s = S.ligne; let i = s.sc.length + 1; while (s.sc.some(q => q.nom === 'Scénario ' + i)) i++; s.sc.push({ nom: 'Scénario ' + i, cfg: clone(s.cfg), th: bilan.th, lt: bilan.lt, wip: bilan.wip }); sortie(); },
   charger: d => { const s = S.ligne; s.cfg = clone(s.sc[+d.i].cfg); s.sel = Math.min(s.sel, s.cfg.postes.length - 1); rendre(); }, jeter: d => { S.ligne.sc.splice(+d.i, 1); sortie(); },
   copier: async () => { const o = $('#out'), b = o.querySelector('[data-a=copier]'), t = [T[S.tab]?.titre || 'Ligne de production', ...[...o.querySelectorAll('.verdict,.kpi>div,h3,li,tr')].map(e => e.matches('.kpi>div') ? `${e.querySelector('dt').textContent} : ${e.querySelector('dd').textContent}` : e.tagName === 'TR' ? [...e.cells].filter(c => !c.querySelector('button')).map(c => c.innerText.replace(/\n/g, ' ')).join('\t') : (e.tagName === 'H3' ? '\n' : '') + e.textContent)].join('\n'); try { await navigator.clipboard.writeText(t); b.textContent = 'Copié'; } catch { b.textContent = 'La copie est bloquée par ce navigateur'; } },
-  format: d => { S.exam.n = +d.i; rendre(); }, oubli: () => { S.exam.hist = []; rendre(); }, rendrex: corriger, quitex: () => { S.exam.cours = null; rendre(); scrollTo(0, 0); },
-  debut: () => { const e = S.exam, q = []; let sac = []; while (q.length < e.n) { if (!sac.length) sac = [...e.mat].sort(() => Math.random() - .5); const id = sac.pop(); let d; for (let k = 0; k < 50; k++) { d = { ...DEF()[id], ...T[id].exo.gen() }; if (!T[id].calc(d).err) break; } q.push({ id, d, rep: [] }); } e.cours = { q, fin: Date.now() + { 3: 15, 5: 30, 8: 60 }[e.n] * 6e4, fini: false }; rendre(); scrollTo(0, 0); },
-  detail: d => { const q = S.exam.cours.q[+d.i]; if (!S.exo[q.id]) S.bak[q.id] = S[q.id]; S[q.id] = clone(q.d); S.exo[q.id] = { rep: [...q.rep], vu: true }; location.hash = q.id; },
   moins: d => { const T = lien(S, d.b); if (T.length > 1) T.splice(+d.i, 1); rendre(); },
   plus: d => { const T = lien(S, d.b); T.push(NOUV[d.b](T)); rendre(); $(`#${d.b.replace(/\./g, '-')}-${T.length - 1}-${{ 'stocks.tranches': 'q', 'pl.k': 'a' }[d.b] || 'nom'}`)?.focus({ preventScroll: true }); },
   mach: d => { S.ordonnancement.m = +d.i; S.ordonnancement.choix = ''; rendre(); },
@@ -471,7 +460,7 @@ const A = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'), r = e.target.closest('[data-choix]'), v = e.target.closest('[data-v]');
-  if (b && !b.disabled) { A[b.dataset.a](b.dataset); garder(); }
+  if (b && !b.disabled && A[b.dataset.a]) { A[b.dataset.a](b.dataset); garder(); }
   else if (r) { S[S.tab].choix = r.dataset.choix; sortie(); garder(); }
   else if (v) { S.ligne.vit = +v.dataset.v; pause = false; majBoutons(); garder(); }
 });
@@ -479,8 +468,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.da
 document.addEventListener('input', e => {
   const i = e.target, d = i.dataset;
   if (i.id === 'cherche') { $('#fl').innerHTML = listeFormules(i.value); return; }
-  if (d.m) { const m = S.exam.mat; i.checked ? m.push(d.m) : m.splice(m.indexOf(d.m), 1); $('[data-a=debut]').disabled = !m.length; garder(); return; }
-  if (d.x !== undefined) { S.exam.cours.q[+d.x].rep[+d.y] = i.value; garder(); return; }
+  if (i.id === 'mdp') return;
+  if (extra?.saisie(i, d)) return;
   if (d.e !== undefined) { S.exo[S.tab].rep[+d.e] = i.value; i.removeAttribute('aria-invalid'); }
   else if (d.p) { const q = PARAMS.find(p => p[0] === d.p); S.ligne.cfg.postes[S.ligne.sel][d.p] = +i.value; i.previousElementSibling.textContent = q[5](+i.value); majLigne(); }
   else if (d.w) { S.ligne.cfg.wip = +i.value; i.previousElementSibling.textContent = pl(+i.value, 'pièce'); majLigne(); }
@@ -497,12 +486,14 @@ let larg = 0; const ro = new ResizeObserver(() => { const w = vue.clientWidth; i
 function demarrer(d) {
   let s = d && d.v === 1 ? d : null;
   if (!s) try { s = JSON.parse(localStorage.getItem(CLE)); } catch { }
-  if (s && s.v === 1) { const d0 = DEF(); S = { ...d0, ...s, ligne: { ...d0.ligne, ...s.ligne }, exam: { ...d0.exam, ...s.exam } }; }
-  const h = location.hash.slice(1); if (VUES.includes(h)) S.tab = h;
+  if (s && s.v === 1) { const d0 = DEF(); S = { ...d0, ...s, ligne: { ...d0.ligne, ...s.ligne } }; }
+  const h = location.hash.slice(1); if (VUES.includes(h)) S.tab = h; if (!VUES.includes(S.tab)) S.tab = 'ligne';
   try { rendre(); } catch (x) { S = DEF(); rendre(); }
   document.fonts?.ready.then(() => S.tab === 'ligne' && dessiner());
   requestAnimationFrame(boucle);
 }
 const chaud = window.claude?.hot; chaud?.snapshot?.(() => S);
-if (chaud?.ready) chaud.ready(demarrer); else demarrer(chaud?.data);
+let jeton = null; try { jeton = sessionStorage.getItem(JETON); } catch { }
+const partir = () => { if (chaud?.ready) chaud.ready(demarrer); else demarrer(chaud?.data); };
+if (jeton) ouvrir(() => oct(jeton)).catch(() => { try { sessionStorage.removeItem(JETON); } catch { } }).then(partir); else partir();
 }
