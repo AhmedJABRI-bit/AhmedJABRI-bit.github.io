@@ -1,5 +1,5 @@
 /* Écrit ce que la page affiche pendant le film : l'heure (en minutes) et le nombre d'invendus, dix fois par seconde, et les chapitres.
-   Usage : node etats.js <montage.json> <film.json>   (demande Playwright et le serveur local, comme filmer.js) */
+   Usage : node etats.js <montage.json> <chapitres.json>   (demande Playwright et le serveur local, comme filmer.js) */
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright'), fs = require('fs');
 const [, , montage, sortie] = process.argv, M = JSON.parse(fs.readFileSync(montage)), PAS = 6;
 (async () => {

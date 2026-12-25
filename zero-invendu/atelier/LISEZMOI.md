@@ -16,7 +16,7 @@ python3 montage.py /tmp/film/montage.json
 for k in 0 1 2 3; do node filmer.js /tmp/film/montage.json /tmp/film/tel  1080 1920 12 $k 4 & done; wait   # téléphone, environ 40 min
 for k in 0 1 2 3; do node filmer.js /tmp/film/montage.json /tmp/film/ordi 1920 1080 12 $k 4 & done; wait   # ordinateur, environ 40 min
 node photos.js /tmp/film/photos
-node etats.js /tmp/film/montage.json ../film/film.json          # heure, nombre d'invendus, chapitres
+node etats.js /tmp/film/montage.json ../film/chapitres.json     # heure, nombre d'invendus, chapitres
 python3 emballer.py /tmp/film/tel /tmp/film/ordi /tmp/film/photos ../film
 python3 bande_son.py ../son/film.mp3
 ```

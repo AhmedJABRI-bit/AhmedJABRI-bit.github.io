@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/vendor/lenis.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#090b12);--ink:light-dark(#0c0e14,#eef1fa);--mute:light-dark(#5a6275,#98a2bb);--soft:light-dark(#f1f3f9,#131826);--trait:light-dark(#d5dbe9,#2b3348);--blue:light-dark(#2340ff,#6f86ff);--orange:light-dark(#d9480f,#ffa27d);--marge:clamp(20px,4.6vw,72px);--bas:calc(100lvh - 100svh)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#090b12);--ink:light-dark(#0c0e14,#eef1fa);--mute:light-dark(#5a6275,#98a2bb);--soft:light-dark(#f1f3f9,#131826);--trait:light-dark(#d5dbe9,#2b3348);--blue:light-dark(#2340ff,#6f86ff);--orange:light-dark(#d9480f,#ffa27d);--marge:clamp(20px,4.6vw,72px);--bas:calc(100lvh - 100svh);--voile:55lvh}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -64,16 +64,17 @@ svg.t{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .cine .cadre{position:absolute;inset:0;aspect-ratio:auto;max-height:none;transform-origin:50% 40%}
 .cine .cadre video{opacity:0;transition:opacity .45s linear}.cine .cadre video.vu{opacity:1}
 .cine .coupe{display:block;position:absolute;inset:0;z-index:4;background:#0b0817;opacity:0;transition:opacity .18s;pointer-events:none}.cine .coupe.vu{opacity:1}
-.cine .voile{display:block;position:absolute;inset:auto 0 0;height:62%;z-index:5;background:linear-gradient(transparent,rgba(12,8,24,.2) 24%,rgba(12,8,24,.62) 58%,rgba(10,7,20,.86));pointer-events:none}
-.cine .voile::before{content:"";position:absolute;left:0;right:0;top:calc(62lvh - 100lvh);height:140px;background:linear-gradient(rgba(12,8,24,.38),rgba(12,8,24,.2) 50%,transparent)} /* la barre du haut reste lisible sur un ciel clair */
+.cine .voile{display:block;position:absolute;inset:auto 0 0;height:var(--voile);z-index:5;background:linear-gradient(transparent,rgba(12,8,24,.2) 24%,rgba(12,8,24,.62) 58%,rgba(10,7,20,.86));pointer-events:none;transition:opacity .8s}.cine .clair .voile{opacity:.3}
+.cine .voile::before{content:"";position:absolute;left:0;right:0;top:calc(var(--voile) - 100lvh);height:140px;background:linear-gradient(rgba(12,8,24,.38),rgba(12,8,24,.2) 50%,transparent)} /* la barre du haut reste lisible sur un ciel clair */
 .cine .mots{position:absolute;inset:0;padding:0;pointer-events:none}
 .cine .mot{position:absolute;left:0;right:0;bottom:calc(var(--bas) + 106px);padding-top:0;opacity:0;visibility:hidden}
-.cine .mot.titre{opacity:1;visibility:visible}
+.cine .mot.titre{opacity:1;visibility:visible}.cine .mot.haut{bottom:auto;top:23lvh} /* le dernier texte se lit dans le ciel : dessous, on voit le trottoir */
 .cran{position:absolute;left:0;width:1px;height:1px}
 .cine.doigt{scroll-snap-type:y proximity}.cine.doigt .cran{scroll-snap-align:start;scroll-snap-stop:always}.cine.doigt .cran.dernier{scroll-snap-align:none} /* au dernier chapitre, rien ne retient plus la page */
+.cine.doigt.milieu:not(.lu){overscroll-behavior-y:none} /* tirer vers le bas ramène au chapitre d'avant, sans recharger la page */
 
 .verre{background:rgba(44,40,62,.66);color:#fff;border:0}
-.cine .commandes{position:absolute;z-index:6;left:0;right:0;bottom:calc(var(--bas) + 28px);display:flex;justify-content:center;align-items:center;gap:10px}
+.cine .commandes{position:absolute;z-index:6;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(var(--bas) + 28px);display:flex;justify-content:center;align-items:center;gap:10px}
 .rond{width:50px;height:50px;flex:none;border-radius:50%;display:grid;place-items:center;padding:0;position:relative}
 .rond svg{width:22px;height:22px}.rond[hidden]{display:none}
 .points{display:flex;align-items:center;height:50px;padding:0 12px;border-radius:99px}
@@ -99,7 +100,8 @@ svg.t{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .cine .avecson{display:inline-flex;align-items:center;gap:10px;margin-top:22px;height:50px;padding:0 24px 0 20px;border:0;border-radius:99px;background:#fff;color:#0c0e14;font-weight:600;font-size:17px;text-decoration:none;pointer-events:auto}
 .avecson svg{width:20px;height:20px}
 .cine .lancer:not([hidden]){display:grid;place-items:center;position:absolute;z-index:7;left:50%;top:44%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#0c0e14}.lancer svg{width:36px;height:36px;margin-left:5px}
-@media(orientation:landscape){.cine .cadre img,.cine .cadre video{object-position:50% 78%}} /* fenêtre large : on garde le trottoir, on coupe plutôt le ciel */
+@media(orientation:portrait) and (max-width:560px){.cine .commandes{bottom:calc(var(--bas) + 14px);gap:8px}.rond{width:44px;height:44px}.points,.points button{height:44px}.cine .mot{bottom:calc(var(--bas) + 76px)}.cine .mot.haut{top:21lvh}.mot h2{font-size:clamp(32px,9.3vw,50px)}.mot p{margin-top:9px;font-size:17px}.titre p{font-size:20px}} /* téléphone : les textes restent sous le trottoir */
+@media(orientation:landscape){.cine .cadre img,.cine .cadre video{object-position:50% 64%}} /* fenêtre large : on garde le trottoir, on coupe plutôt le ciel */
 @media(orientation:landscape) and (max-height:700px){.cine .commandes{bottom:calc(var(--bas) + 16px)}.cine .mot{bottom:calc(var(--bas) + 82px)}.mot h2{font-size:clamp(28px,min(5vw,8.6vh),60px)}.mot p{margin-top:9px;font-size:clamp(16px,3vh,20px)}.cine .avecson{margin-top:14px;height:44px;font-size:16px}}
 @media(orientation:landscape) and (max-height:480px){.cine .ile{top:12px}.cine .passer{top:62px}.mot h1{font-size:min(12.4vw,26vh)}.cine .commandes{bottom:calc(var(--bas) + 10px)}.cine .mot{bottom:calc(var(--bas) + 68px)}}
 
@@ -212,7 +214,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.CSS&&CSS.supp
       <div class="mot"><h2>Croiser.</h2><p>Le jour, la météo, les jours fériés, les vacances.</p></div>
       <div class="mot"><h2>Conseiller.</h2><p>Chaque soir, une quantité pour le lendemain.</p></div>
       <div class="mot"><h2>Mesurer.</h2><p>Les invendus avant et après.</p></div>
-      <div class="mot"><h2>Le but : un trottoir presque vide.</h2>
+      <div class="mot haut"><h2>Le but : un trottoir presque vide.</h2>
         <a class="avecson" id="voir" href="#suite">Découvrir le projet<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></a></div>
     </div>
     <p class="oreille">Le film montre une journée sur un boulevard de commerces. Le matin, les vitrines sont pleines ; le soir, ce qui n'est pas vendu sort sur le trottoir. Puis la même journée recommence avec une prévision, et le trottoir reste presque vide.</p>
@@ -307,7 +309,7 @@ if(G){G.registerPlugin(ScrollTrigger,SplitText);ScrollTrigger.config({ignoreMobi
 if(CINE&&!DOIGT&&window.Lenis){lenis=new Lenis({autoRaf:true});lenis.on('scroll',ScrollTrigger.update)} /* au doigt, le défilement d'origine est le plus fluide */
 
 async function film(){
-  const infos=await(await fetch('film/film.json?v='+VERSION)).json(),{chapitres:CH,duree:DUREE,etats:E,pas:PAS}=infos,N=CH.length;
+  const infos=await(await fetch('film/chapitres.json?v='+VERSION)).json(),{chapitres:CH,duree:DUREE,etats:E,pas:PAS}=infos,N=CH.length;
   const bloc=$('film'),scene=$('scene'),cadre=$('cadre'),coupe=$('coupe'),bLire=$('lire'),points=$('points'),ile=$('ile');
   const FONDU=460,evt=(x,nom,ms)=>new Promise((oui,non)=>{const t=setTimeout(()=>{x.removeEventListener(nom,ok);non(new Error(nom))},ms),ok=()=>{clearTimeout(t);oui()};x.addEventListener(nom,ok,{once:true})});
   let v=$('va'),w=null;                 /* vidéo montrée, vidéo de réserve */
@@ -319,27 +321,34 @@ async function film(){
   let texte=-1;
   function entre(x,premier){
     x.coupes??=SplitText.create(x.h,premier?{type:'words,chars',mask:'chars',charsClass:'car'}:{type:'words'});
-    G.killTweensOf([x.el,...x.coupes.words,...x.coupes.chars,...x.reste]);G.set(x.el,{autoAlpha:1,y:0});
-    if(premier)G.fromTo(x.coupes.chars,{yPercent:112},{yPercent:0,duration:1.1,ease:'power4.out',stagger:.035});
-    else G.fromTo(x.coupes.words,{y:38,opacity:0},{y:0,opacity:1,duration:.8,ease:'power3.out',stagger:.05});
-    if(x.reste.length)G.fromTo(x.reste,{y:20,opacity:0},{y:0,opacity:1,duration:.8,ease:'power3.out',delay:premier?.55:.24,stagger:.1});
+    G.killTweensOf([x.el,...x.coupes.words,...x.coupes.chars,...x.reste]);G.set(x.el,{autoAlpha:1,clearProps:'transform'});const net={clearProps:'transform,opacity'}; /* net : l'entrée finie, il ne reste rien à composer en plus de la vidéo */
+    if(premier)G.fromTo(x.coupes.chars,{yPercent:112},{yPercent:0,duration:1.1,ease:'power4.out',stagger:.035,...net});
+    else G.fromTo(x.coupes.words,{y:38,opacity:0},{y:0,opacity:1,duration:.8,ease:'power3.out',stagger:.05,...net});
+    if(x.reste.length)G.fromTo(x.reste,{y:20,opacity:0},{y:0,opacity:1,duration:.8,ease:'power3.out',delay:premier?.55:.24,stagger:.1,...net});
   }
-  const montre=(k,premier)=>{if(k===texte)return;if(texte>=0)G.to(mots[texte].el,{autoAlpha:0,y:-20,duration:.34,ease:'power2.in',overwrite:true});texte=k;if(k>=0)entre(mots[k],premier)};
+  const montre=(k,premier)=>{if(k===texte)return;if(texte>=0)G.to(mots[texte].el,{autoAlpha:0,y:-20,duration:.34,ease:'power2.in',overwrite:true});texte=k;if(k>=0){scene.classList.toggle('clair',mots[k].el.matches('.haut'));entre(mots[k],premier)}};
   points.innerHTML=CH.map((_,k)=>`<button type="button" aria-label="${mots[k].h.textContent}"><i><b></b></i></button>`).join('');
   const boutons=[...points.children],jauges=boutons.map(b=>b.querySelector('b'));
-  function marque(k){boutons.forEach((b,i)=>{if(i===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');jauges[i].style.transform='scaleX(0)'})}
+  function marque(k){R.classList.toggle('milieu',k>0);boutons.forEach((b,i)=>{if(i===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});jauge?.cancel();jauge=null}
+  let jauge=null; /* la barre du chapitre avance seule, sans que le script touche à la page à chaque image ; on la recale quatre fois par seconde */
+  function avanceJauge(){
+    if(occupe)return;const d=CH[c][0],f=c<N-1?CH[c+1][0]:DUREE,ms=borne(v.currentTime-d,0,f-d)*1000;
+    jauge??=jauges[c].animate({transform:['scaleX(0)','scaleX(1)']},{duration:(f-d)*1000,fill:'both'});
+    if(Math.abs((jauge.currentTime??0)-ms)>120)jauge.currentTime=ms;
+    if(v.paused||v.readyState<3){if(jauge.playState==='running')jauge.pause()}else if(jauge.playState==='paused')jauge.play();
+  }
+  setInterval(avanceJauge,250);
   const COULEURS=[[0,'#c9d2f5'],[370,'#ff9d73'],[470,'#ffd27a'],[1080,'#ffc24d'],[1170,'#ff8a5c'],[1260,'#c9d2f5']];let vue='';
   function horloge(t){
     const[mn,inv]=E[Math.min(E.length-1,Math.round(t/PAS))],cle=mn+'/'+inv;if(cle===vue)return;const avant=vue.split('/')[1];vue=cle;
     $('heure').textContent=String(Math.floor(mn/60)).padStart(2,'0')+':'+String(mn%60).padStart(2,'0');$('astre').style.backgroundColor=COULEURS.findLast(x=>mn>=x[0])[1];
-    if(String(inv)!==avant){if(inv)$('nb').textContent=inv;ile.classList.toggle('plein',inv>0);ile.classList.toggle('trop',inv>40);if(inv&&inv>+avant)G.fromTo('#nb',{y:-13,opacity:0},{y:0,opacity:1,duration:.32,ease:'power2.out'})}
+    if(String(inv)!==avant){if(inv)$('nb').textContent=inv;ile.classList.toggle('plein',inv>0);ile.classList.toggle('trop',inv>40);if(inv&&inv>+avant)$('nb').animate({transform:['translateY(-13px)','none'],opacity:[0,1]},{duration:320,easing:'ease-out'})}
   }
   const chapitre=t=>{let k=N-1;while(k&&CH[k][0]>t+.02)k--;return k};
   function image(t){ /* appelée à chaque image montrée */
     if(occupe)return;
     const k=chapitre(t);if(k!==c){if(k===c+1)avance=performance.now();c=k;marque(k);prepare();accorde()}
     const[,a,z]=CH[k];montre(t>=a&&t<=z?k:-1);horloge(t);
-    const d=CH[k][0],f=k<N-1?CH[k+1][0]:DUREE;jauges[k].style.transform=`scaleX(${borne((t-d)/(f-d)).toFixed(4)})`;
   }
 
   /* ——— lecture ——— */
@@ -385,7 +394,9 @@ async function film(){
     for(let n=0;n<2&&!x;n++)try{const y=reserve();await place(y,t);if(y.readyState<3)await evt(y,'canplay',1200);if(demande!==null)return;await vite(y.play(),1500);await premiereImage(y);x=y}catch(e){if(e.name==='NotAllowedError')break;jetable||=n===0;jette()} /* une vidéo qui ne démarre pas est remplacée par une neuve */
     if(demande!==null){x?.pause();return}
     if(x){
-      const vieux=v;x.style.zIndex=2;vieux.style.zIndex=1;x.classList.add('vu');v=x;w=vieux;bloque=false;horloge(t);son.cale(.4);etat();
+      const vieux=v,sens=t<vieux.currentTime?-1:1;x.style.zIndex=2;vieux.style.zIndex=1;x.classList.add('vu');
+      G.fromTo(x,{scale:1.07,yPercent:2.6*sens},{scale:1,yPercent:0,duration:1.05,ease:'power3.out',overwrite:true,clearProps:'transform'}); /* l'image arrive dans le sens du geste */
+      v=x;w=vieux;bloque=false;horloge(t);son.cale(.4);etat();
       await attends(FONDU);vieux.pause();vieux.classList.remove('vu');suit(x);if(jetable)jette();
     }else{ /* deuxième vidéo refusée (mode économie d'énergie) : on déplace la première derrière un bref noir */
       coupe.classList.add('vu');await attends(180);try{await place(v,t)}catch(e){}coupe.classList.remove('vu');suit(v);son.cale(.3);
@@ -485,6 +496,7 @@ function suite(){
   /* les mots s'allument en défilant */
   const h=$('enonce'),coupes=SplitText.create(h.children,{type:'words'});
   G.fromTo(coupes.words,{opacity:.14},{opacity:1,ease:'none',duration:.5,stagger:.12,scrollTrigger:{trigger:h,start:'top 58%',end:'bottom 46%',scrub:.35}});
+  document.fonts?.ready.then(()=>ScrollTrigger.refresh(true)); /* les hauteurs changent un peu quand les polices arrivent */
   /* le trait avance jusqu'à aujourd'hui */
   G.fromTo('#fil',{'--av':0},{'--av':.06,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:'#fil',start:'top 80%',once:true}});
   /* les quatre petits dessins se jouent quand leur carte arrive */
