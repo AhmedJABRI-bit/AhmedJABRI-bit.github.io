@@ -1,10 +1,8 @@
 /* Filme la scène image par image. Chaque image est la moyenne de N passes légèrement décalées :
-   bords nets, ombres douces, lumière du ciel et flou d'objectif. */
+   bords nets, ombres douces, lumière du ciel, flou d'objectif et flou de mouvement. */
 import { creerScene, FIN } from './scene.js';
 import * as T from './three.min.js';
 const V = (x,y,z) => new T.Vector3(x,y,z), frac = x => x - Math.floor(x);
-/* Temps des passants, nuages et pluie : il repart en arrière pendant le rembobinage */
-const temps = b => 40 + (b < 6 ? b*3.4 : b < 7 ? 20.4*(7-b) : (b-7)*3.4);
 
 export async function creerFilm(canvas, w, h) {
   const S = creerScene(canvas, { reduit: false }); S.taille(w, h); await S.pret; S.renderer.toneMapping = T.NoToneMapping;
@@ -27,13 +25,13 @@ export async function creerFilm(canvas, w, h) {
   const cM = S.cam.clone(), biais = new T.Matrix4().set(.5,0,0,.5, 0,.5,0,.5, 0,0,.5,.5, 0,0,0,1), Y0 = -.1, coupe = [new T.Plane(V(0,1,0), -Y0 - .03)], dir = V(0,0,1), haut = V(0,1,0);
   r.autoClear = true;
 
-  return { FIN, S, etat: S.etat, async image(b, N = 12, pas = FIN/319) {
+  return { FIN, S, etat: S.etat, async image(b, t, db = 0, dt = 0, N = 12) { /* db, dt : avance pendant une image ; l'obturateur reste ouvert la moitié de ce temps */
     r.setRenderTarget(somme); r.setClearColor(0, 1); r.clear();
     for (let i = 0; i < N; i++) {
       const a = frac((i+.5)*.7548776662), c = frac((i+.5)*.5698402910), e = frac((i+.5)*.6180339887), f = (i+.5)/N, ang = 2*Math.PI*e, R = Math.sqrt(f)*.045;
-      const bi = Math.min(FIN, Math.max(0, b + (f-.5)*pas*(b > 6.12 && b < 6.92 ? .6 : 0))); /* flou de mouvement pendant le rembobinage seulement */
+      const o = (((i*7)%N+.5)/N - .5)*.5, bi = Math.min(FIN, Math.max(0, b + o*db)), ti = t + o*dt;
       S.lentille = { x: Math.cos(ang)*R, y: Math.sin(ang)*R };
-      S.rendu(bi, temps(bi), 1);
+      S.rendu(bi, ti, 1, ((i*5)%N+.5)/N);
       S.cam.setViewOffset(w, h, a-.5, S.W.dec + c-.5, w, h); S.cam.updateMatrixWorld();
       /* soleil élargi : bord d'ombre doux */
       const d = S.DIRV, t1 = V(d.z,0,-d.x).normalize(), t2 = V(0,0,0).crossVectors(d,t1), rs = Math.sqrt(a)*.03, as = 2*Math.PI*c;
