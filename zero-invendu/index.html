@@ -59,6 +59,17 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 .passer{position:absolute;right:18px;top:18px;color:#fff;background:rgba(12,14,20,.78);border-radius:99px;font-weight:600;font-size:14px;padding:9px 16px;text-decoration:none}
 .passer:hover{background:#2340ff}
 @media(max-width:760px){.son{left:12px;top:12px}.son.court{padding:0 10px}.son.court span{display:none}.passer{top:auto;bottom:14px;right:50%;transform:translateX(50%);font-size:13px;padding:7px 14px}.mot{bottom:76px}.titre .bas{margin-bottom:62px}.hud{font-size:15px}.titre{padding-top:9vh}}
+/* Téléphone : une vraie vidéo, lue par le navigateur. Le défilement ne fait que lancer la scène suivante. */
+.cadre video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;opacity:0}.cadre video.vu{opacity:1}
+.coupe{position:absolute;inset:0;background:#0c0a18;opacity:0;transition:opacity .22s;pointer-events:none}.coupe.vu{opacity:1}
+.lancer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:99px;padding:16px 28px;background:#fff;color:#0c0e14;font:600 17px Inter,sans-serif}.lancer[hidden]{display:none}
+.cran{position:absolute;left:0;width:1px;height:1px}
+.video{scroll-snap-type:y proximity;scroll-padding-top:64px}.video .film{height:calc(100vh + 720vh)}.video .cran{scroll-snap-align:start;scroll-snap-stop:always}
+.video .film{background:#0f0c1c}.video .scene{height:calc(100lvh - 64px)}.video .mot{bottom:calc(76px + 100lvh - 100svh)}.video .titre{padding-bottom:calc(100lvh - 100svh)}.video .passer{bottom:calc(14px + 100lvh - 100svh)} /* l'image remplit l'écran même quand la barre de Safari se replie */
+.video .cadre{will-change:auto}.video #toile{display:none}
+.video .voile{transition:opacity .6s}.video .titre,.video .mot{opacity:0;visibility:hidden;transform:translate3d(0,26px,0);transition:opacity .4s,transform .6s cubic-bezier(.2,.7,.2,1),visibility 0s .4s}
+.video .titre.vu,.video .mot.vu{opacity:1;visibility:visible;transform:none;transition:opacity .5s .1s,transform .7s .1s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.releve{position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:8px 10px;background:#000;color:#7dff9a;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;max-width:94vw}
 /* Sans film (vieux navigateur, erreur) : une page qui se lit de haut en bas */
 .sansfilm .film{height:auto}.sansfilm .scene{position:static;height:auto;background:#17142a;padding:0 0 60px}
 .sansfilm .cadre{position:relative;height:56vw;max-height:80vh}.sansfilm canvas,.sansfilm .hud,.sansfilm .son,.sansfilm .passer,.sansfilm .bas,.sansfilm .voile{display:none}
@@ -99,6 +110,7 @@ footer{border-top:2px solid var(--ink);margin-top:96px;padding:22px 0;color:var(
     <div class="cadre" id="cadre">
       <picture><source srcset="film/affiche-m.webp" media="(max-aspect-ratio:1/1)"><img src="film/affiche.webp" alt="Un boulevard au lever du soleil, bordé de boulangeries, avec les montagnes au fond"></picture>
       <canvas id="toile" aria-hidden="true"></canvas>
+      <div class="coupe" id="coupe"></div>
       <div class="voile" id="voile"></div>
     </div>
     <div class="hud" aria-hidden="true"><span id="heure">06:20</span><span id="compteur"><i id="nb">0</i> invendus dehors</span></div>
@@ -114,6 +126,7 @@ footer{border-top:2px solid var(--ink);margin-top:96px;padding:22px 0;color:var(
     <div class="mot" data-de="9.42" data-a="10.02"><h2>Mesurer.</h2><p>Les invendus avant et après.</p></div>
     <div class="mot" data-de="10.12" data-a="99"><h2>Le but : un trottoir presque vide.</h2></div>
     <button class="son" id="son" type="button" aria-label="Mettre la musique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="ondes" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="muet" d="m16 9.5 5 5m0-5-5 5"/></svg><span>Mettre la musique</span></button>
+    <button class="lancer" id="lancer" type="button" hidden>Lancer le film</button>
     <a class="passer" id="passer" href="#suite">Passer</a>
   </div>
 </div>
@@ -155,17 +168,20 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 }
 </script>
 <script type="module">
+/* Deux façons de montrer le même film :
+   — téléphone (écran en hauteur) : une vidéo, découpée en scènes ; chaque défilement lance la suivante ;
+   — ordinateur : le défilement choisit l'image, comme expliqué ci-dessous. */
 /* Film piloté par le défilement. Les images sont calculées à l'avance (voir atelier/) et rangées en paquets :
    d'abord une image sur 8 pour tout le film, puis toutes les images, tronçon par tronçon, autour de l'endroit regardé.
    Entre deux images, la page les fond l'une dans l'autre : le mouvement avance à chaque rafraîchissement de l'écran. */
-const VERSION=2; /* à augmenter quand les images du film changent */
+const VERSION=3; /* à augmenter quand les images du film changent */
 const $=id=>document.getElementById(id),film=$('film'),scene=$('scene'),cadre=$('cadre'),toile=$('toile'),hud=document.querySelector('.hud');
 const doux=matchMedia('(prefers-reduced-motion: reduce)').matches,borne=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const textes=[...document.querySelectorAll('[data-de]')].map(el=>({el,de:+el.dataset.de,a:+el.dataset.a,o:-1}));
 try{
   const infos=await(await fetch('film/film.json?v='+VERSION)).json(),{fin:FIN,etats}=infos;
-  const V=infos[innerWidth<innerHeight?'m':'d'],N=V.n,g=toile.getContext('2d',{alpha:false}),SORTIE=.55;
-  const blobs=new Array(N),pretes=new Map(),encours=new Set(),RESERVE=V.w<1000?16:26;
+  const VIDEO=innerWidth<innerHeight&&infos.video,V=infos.d,N=V.n,g=toile.getContext('2d',{alpha:false}),SORTIE=.55;
+  const blobs=new Array(N),pretes=new Map(),encours=new Set(),RESERVE=26;
   let b=0,avant=0,boucle=0,place=0,montree=-1,sens=1,vitesse=0,dernier='',cw=0,ch=0;
 
   /* — chargement : le paquet 0, puis les tronçons proches de l'endroit regardé, deux à la fois — */
@@ -218,13 +234,60 @@ try{
   function taille(){const w=scene.clientWidth,h=scene.clientHeight,e=Math.max(w/V.w,h/V.h);cw=Math.round(w/e);ch=Math.round(h/e);if(toile.width!==cw||toile.height!==ch){toile.width=cw;toile.height=ch;montree=-1}relance()}
 
   /* — textes, horloge, cadre — */
+  function horloge(b){
+    const[mn,inv]=etats[Math.round(borne(b/FIN)*(etats.length-1))],h=String(Math.floor(mn/60)).padStart(2,'0')+':'+String(mn%60).padStart(2,'0'),cle=h+inv;
+    if(cle!==dernier){dernier=cle;$('heure').textContent=h;$('nb').textContent=inv;$('compteur').classList.toggle('plein',inv>40)}
+  }
   function habille(b){
     for(const x of textes){const e=.13,o=borne(Math.min(x.de<0?1:(b-x.de)/e,(x.a-b)/e));if(o===x.o)continue;x.o=o;
       const s=x.el.style;s.opacity=o;s.visibility=o?'visible':'hidden';s.transform=doux?'none':`translate3d(0,${((b<(x.de+Math.min(x.a,FIN))/2?1:-1)*(1-o)*34).toFixed(1)}px,0)`}
-    const[mn,inv]=etats[Math.round(borne(b/FIN)*(etats.length-1))],h=String(Math.floor(mn/60)).padStart(2,'0')+':'+String(mn%60).padStart(2,'0'),cle=h+inv;
-    if(cle!==dernier){dernier=cle;$('heure').textContent=h;$('nb').textContent=inv;$('compteur').classList.toggle('plein',inv>40)}
+    horloge(b);
     hud.classList.toggle('vu',b>1&&b<FIN+.1);$('passer').style.visibility=b>FIN?'hidden':'visible';$('voile').style.opacity=borne((b-.95)/.3);
     const f=doux?0:borne((b-FIN)/SORTIE);cadre.style.transform=f?`scale(${(1-.1*f).toFixed(4)})`:'none';cadre.style.borderRadius=f?`${(44*f).toFixed(1)}px`:'0';
+  }
+  /* — téléphone : la vidéo joue la scène demandée par le défilement, puis attend sur une image immobile — */
+  function lisVideo({f,ips,reperes:R,pas,moments}){
+    const S=R.length-1,v=document.createElement('video'),coupe=$('coupe'),lancer=$('lancer');let voulue=0,ici=true,saute=false,suivi=false,texte=null;
+    document.documentElement.classList.add('video');
+    for(const a of['muted','playsinline','webkit-playsinline','disablepictureinpicture','disableremoteplayback'])v.setAttribute(a,'');v.muted=v.defaultMuted=true;v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.src=`film/${f}?v=${VERSION}`;toile.before(v);
+    const crans=Array.from({length:S},(_,k)=>{const c=document.createElement('i');c.className='cran';c.style.top=k*72+'vh';film.append(c);return c}),pasCran=()=>crans[1].offsetTop;
+    const no=()=>Math.round(v.currentTime*ips),enCours=()=>{const i=no();let k=S-1;while(k>0&&R[k]>i-3)k--;return k};
+    const moment=i=>{const x=borne(i/pas,0,moments.length-1),k=Math.floor(x);return moments[k]+((moments[k+1]??moments[k])-moments[k])*(x-k)};
+    function affiche(){
+      b=moment(no());horloge(b);son.suit(b);hud.classList.toggle('vu',b>1);$('voile').style.opacity=b>1?1:0;
+      const t=textes.find(x=>b>=x.de&&b<=x.a);if(t!==texte){texte?.el.classList.remove('vu');t?.el.classList.add('vu');texte=t}
+    }
+    function va(k){ /* change de scène derrière un bref fondu */
+      saute=true;coupe.classList.add('vu');v.pause();
+      setTimeout(()=>{k=voulue;let fini=false;const suite=()=>{if(fini)return;fini=true;saute=false;coupe.classList.remove('vu');if(doux)v.classList.add('vu');affiche();regle()};
+        v.addEventListener('seeked',suite,{once:true});setTimeout(suite,2500);v.currentTime=(R[doux?k+1:k]+.1)/ips},230);
+    }
+    function regle(){
+      if(saute)return;
+      if(!ici||document.hidden){v.pause();return}
+      const k=enCours(),i=no();
+      if(doux){if(i!==R[voulue+1])va(voulue);return}
+      if(voulue<k||voulue>k+2){va(voulue);return}
+      if(i>=R[voulue+1]-1){v.pause();return}
+      const vite=voulue>k?1.75:1;if(v.playbackRate!==vite)v.playbackRate=vite;
+      if(v.paused)v.play().then(()=>{lancer.hidden=true},e=>{if(e.name==='NotAllowedError')lancer.hidden=false}); /* mode économie d'énergie : il faut un appui */
+      suit();
+    }
+    const prochaine=fn=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(fn):requestAnimationFrame(fn);
+    function suit(){if(suivi)return;suivi=true;prochaine(()=>{suivi=false;affiche();if(!v.paused)regle()})}
+    v.addEventListener('playing',()=>{v.classList.add('vu');lancer.hidden=true;suit()});v.addEventListener('pause',affiche);
+    v.addEventListener('error',()=>{console.warn('Vidéo illisible',v.error?.message);document.documentElement.classList.remove('video');document.documentElement.classList.add('sansfilm')});
+    lancer.addEventListener('click',()=>v.play().then(regle,()=>{}));addEventListener('touchend',()=>{if(!lancer.hidden)v.play().then(regle,()=>{})},{passive:true});
+    const lit=()=>{const k=borne(Math.round((64-film.getBoundingClientRect().top)/pasCran()),0,S-1);if(k!==voulue){voulue=k;regle()}};
+    addEventListener('scroll',lit,{passive:true});document.addEventListener('visibilitychange',regle);
+    new IntersectionObserver(e=>{ici=e[0].isIntersecting;regle()},{rootMargin:'-90px 0px 0px'}).observe(scene);
+    lit();affiche();regle();
+    window.__film={son,v,R,get voulue(){return voulue},get scene(){return enCours()},get b(){return b}};
+    if(new URLSearchParams(location.search).has('mesure')){ /* ahmedjabri.me/zero-invendu/?mesure : relevé affiché à l'écran */
+      const p=document.createElement('pre');p.className='releve';document.body.append(p);let t0=0,n=0,pire=0,av=0,vus=0,q0=0;
+      const im=()=>{vus++;v.requestVideoFrameCallback?.(im)};v.requestVideoFrameCallback?.(im);
+      (function r(t){if(av)pire=Math.max(pire,t-av);av=t;n++;if(t-t0>1000){const q=v.getVideoPlaybackQuality?.()||{};p.textContent=`écran ${n}/s, pire attente ${Math.round(pire)} ms\nvidéo ${vus} images/s${v.paused?' (en pause)':''}, perdues ${q.droppedVideoFrames??'?'}/${q.totalVideoFrames??'?'}\nscène ${enCours()} voulue ${voulue}, ×${v.playbackRate}, prêt ${v.readyState}, avance ${v.buffered.length?(v.buffered.end(v.buffered.length-1)-v.currentTime).toFixed(0):0} s\n${innerWidth}×${innerHeight} @${devicePixelRatio}`;t0=t;n=pire=vus=0}requestAnimationFrame(r)})(0);
+    }
   }
   /* — musique : trois pistes qui bouclent ensemble, mélangées selon l'heure (voir atelier/musique.py) — */
   const son=(()=>{
@@ -232,7 +295,7 @@ try{
     let ctx,maitre,filtre,g={},actif=false,ici=true,pret=null,arret=0;
     const dit=x=>{bt.classList.toggle('joue',actif);et.textContent=x;bt.setAttribute('aria-label',x)};
     async function monte(){
-      ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();maitre=ctx.createGain();maitre.gain.value=0;filtre=ctx.createBiquadFilter();filtre.type='lowpass';filtre.frequency.value=18000;filtre.connect(maitre);maitre.connect(ctx.destination);
+      ctx=new(window.AudioContext||window.webkitAudioContext)();try{navigator.audioSession.type='playback'}catch(e){} /* iPhone : jouer aussi quand le bouton silence est actif */ctx.resume();maitre=ctx.createGain();maitre.gain.value=0;filtre=ctx.createBiquadFilter();filtre.type='lowpass';filtre.frequency.value=18000;filtre.connect(maitre);maitre.connect(ctx.destination);
       const noms=['nappe','jour','nuit'],pistes=await Promise.all(noms.map(async n=>{const r=await fetch(`son/${n}.mp3?v=1`);if(!r.ok)throw new Error(n);return ctx.decodeAudioData(await r.arrayBuffer())})),t0=ctx.currentTime+.1;
       const lance=(n,buf,a,z)=>{const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=a;s.loopEnd=z;g[n]=ctx.createGain();g[n].gain.value=0;s.connect(g[n]).connect(filtre);s.start(t0,a)};
       noms.forEach((n,k)=>lance(n,pistes[k],MARGE,MARGE+DUREE));
@@ -259,8 +322,9 @@ try{
     if(b!==but)relance();
   }
   function relance(){if(!boucle)boucle=requestAnimationFrame(image)}
+  if(VIDEO)lisVideo(VIDEO);else{
   b=cible();new ResizeObserver(taille).observe(scene);taille();addEventListener('scroll',relance,{passive:true});
-  window.__film={son,N,fils,get montree(){return montree},get voulue(){return borne(b/FIN)*(N-1)},get charge(){return blobs.filter(Boolean).length}};
+  window.__film={son,N,fils,get montree(){return montree},get voulue(){return borne(b/FIN)*(N-1)},get charge(){return blobs.filter(Boolean).length}}}
 }catch(e){console.warn('Film indisponible',e);document.documentElement.classList.add('sansfilm')}
 </script>
 </body>
