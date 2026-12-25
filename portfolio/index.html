@@ -360,6 +360,13 @@ const PROJECTS=[
   did:['Je propose gratuitement à des commerçants de prévoir leurs ventes pour ajuster commandes et production.','I offer shopkeepers free sales forecasts to adjust orders and production.'],
   res:['Pilote prévu en janvier 2027. Les résultats seront publiés une fois mesurés.','Pilot planned for January 2027. Results will be published once measured.'],
   tools:['Supply chain','IA','Excel']},
+ {code:'AJ-FLEX-26',img:'images/flexsim.webp',icon:'gear',
+  tag:['Terminé','Done'],kind:['TP en binôme · Simulation','Lab in pairs · Simulation'],
+  t:['Simulation d\'une usine de vélos sous FlexSim','Simulating a bike factory in FlexSim'],
+  pb:['Une ligne d\'assemblage sort 5,5 vélos par heure, pour un objectif de 7.','An assembly line makes 5.5 bikes per hour, against a target of 7.'],
+  did:['Cinq modèles FlexSim : goulots repérés, files limitées, opérateurs polyvalents, puis choix d\'un budget de 20 000 €.','Five FlexSim models: bottlenecks found, capped queues, multi-skilled operators, then how to spend a €20,000 budget.'],
+  res:['7,88 vélos par heure simulés (+43 %), et 93 % de stock amont en moins grâce au flux tiré.','7.88 simulated bikes per hour (+43%), and 93% less upstream stock thanks to pull flow.'],
+  tools:['FlexSim','Kanban','Goulots','Programmation linéaire']},
  {code:'AJ-NEST-26',img:'images/decoupe-laser.svg',fond:'#e9ecf5',icon:'route',
   tag:['Terminé','Done'],kind:['Cours – Recherche opérationnelle','Course – Operations research'],
   t:['Optimisation de découpe laser (nesting)','Laser-cutting optimisation (nesting)'],
@@ -421,7 +428,7 @@ const CERTS=[
 ];
 /* ====== fin du contenu ====== */
 
-const EN={'Régression linéaire':'Linear regression','Excel avancé':'Advanced Excel','Contrôle qualité':'Quality control','Production':'Production','Gestion des stocks':'Inventory management','Inventaire':'Stocktaking','Logistique':'Logistics','Amélioration continue':'Continuous improvement','Recherche opérationnelle':'Operations research','Optimisation':'Optimisation','Simulation Monte Carlo':'Monte Carlo simulation','Statistiques':'Statistics','IA appliquée aux opérations':'AI for operations','Travail en équipe':'Teamwork','Rigueur':'Rigour','Coordination':'Coordination','IA':'AI','TRS':'OEE','Ordonnancement':'Scheduling','Analyse de données':'Data analysis','Conception d\'IHM':'UI design','Poster scientifique':'Scientific poster','Programmation linéaire':'Linear programming','Modélisation':'Modelling','Excel / Solveur':'Excel / Solver'};
+const EN={'Goulots':'Bottlenecks','Régression linéaire':'Linear regression','Excel avancé':'Advanced Excel','Contrôle qualité':'Quality control','Production':'Production','Gestion des stocks':'Inventory management','Inventaire':'Stocktaking','Logistique':'Logistics','Amélioration continue':'Continuous improvement','Recherche opérationnelle':'Operations research','Optimisation':'Optimisation','Simulation Monte Carlo':'Monte Carlo simulation','Statistiques':'Statistics','IA appliquée aux opérations':'AI for operations','Travail en équipe':'Teamwork','Rigueur':'Rigour','Coordination':'Coordination','IA':'AI','TRS':'OEE','Ordonnancement':'Scheduling','Analyse de données':'Data analysis','Conception d\'IHM':'UI design','Poster scientifique':'Scientific poster','Programmation linéaire':'Linear programming','Modélisation':'Modelling','Excel / Solveur':'Excel / Solver'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
