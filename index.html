@@ -71,13 +71,12 @@ h1 span{color:var(--blue)}
 .shelf::-webkit-scrollbar{display:none}
 .plank{height:16px;background:var(--ink);margin-top:-1px}
 .plank+.lip{height:10px;background:linear-gradient(var(--soft),transparent)}
-.book{flex:none;position:relative;width:var(--w);height:var(--h);background:var(--c);color:var(--t);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0 14px;border-radius:3px 3px 0 0;transition:transform .9s cubic-bezier(.2,.9,.2,1),box-shadow .3s}
+.book{flex:none;position:relative;width:var(--w);height:var(--h);background:var(--c);color:var(--t);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0 14px;border-radius:3px 3px 0 0}
 .book::before,.book::after{content:"";position:absolute;left:0;right:0;height:3px;background:currentColor;opacity:.35}
 .book::before{top:44px}.book::after{bottom:52px}
 .book .ti{writing-mode:vertical-rl;transform:rotate(180deg);font:800 clamp(22px,2.6vw,32px)/1 Archivo,sans-serif;font-stretch:68%;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
 .book .no{font:700 12px Inter,sans-serif;opacity:.8}
 .book .ico{width:26px;height:26px}
-a.book:hover,a.book:focus-visible{transform:translateY(-22px) rotate(-1.5deg);box-shadow:0 24px 30px -18px rgba(12,14,20,.55)}
 .tip{position:absolute;bottom:calc(100% + 14px);left:0;transform:translateY(8px);background:var(--ink);color:var(--bg);font:600 13px Inter,sans-serif;padding:6px 10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 a.book:hover .tip,a.book:focus-visible .tip{opacity:1;transform:none}
 @media(max-width:640px){.shelf{min-height:320px;padding-top:50px}.book{--w:62px!important;height:calc(var(--h)*.72)}.book .ti{font-size:19px}.tip{display:none}}
