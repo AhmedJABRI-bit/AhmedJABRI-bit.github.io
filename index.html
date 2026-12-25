@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ahmed Jabri – Bibliothèque de projets</title>
-<meta name="claude:search" content="Page d'accueil d'un élève ingénieur en génie industriel : une bibliothèque où chaque projet est un livre posé sur une étagère. On clique sur un livre pour ouvrir le portfolio, l'atelier de génie industriel ou les projets à venir. Style noir, blanc et bleu, titres condensés, catalogue en dessous.">
-<meta name="description" content="Ahmed Jabri – élève ingénieur en Génie Industriel (Grenoble INP). Tous mes projets : portfolio, Atelier 101 de génie industriel et projets à venir.">
+<meta name="claude:search" content="Page d'accueil d'un élève ingénieur en génie industriel : une bibliothèque où chaque projet est un livre posé sur une étagère. On clique sur un livre pour ouvrir le portfolio, l'atelier de génie industriel, Zéro Invendu ou les projets à venir. Style noir, blanc et bleu, titres condensés, catalogue en dessous.">
+<meta name="description" content="Ahmed Jabri – élève ingénieur en Génie Industriel (Grenoble INP). Tous mes projets : portfolio, Atelier 101 de génie industriel, Zéro Invendu et projets à venir.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -112,10 +112,12 @@ footer{border-top:2px solid var(--ink);padding:22px 0;color:var(--mute);font-siz
 const BOOKS=[
  {t:'Portfolio',d:'Mon parcours : expériences, compétences, certification LVMH et CV.',href:'portfolio/',c:'#2340ff',tx:'#ffffff',w:118,h:360,ico:'id'},
  {t:'Atelier 101',d:'Atelier interactif de génie industriel : une ligne de production animée à régler et onze outils de cours avec calculs détaillés.',href:'atelier-production/',c:'#0c0e14',tx:'#ffffff',w:104,h:330,ico:'gear'},
+ {t:'Zéro Invendu',d:'Projet en cours : aider les commerces de quartier à Grenoble à prévoir leurs ventes pour réduire les invendus.',href:'zero-invendu/',c:'#c9d3ff',tx:'#0c0e14',w:110,h:345,ico:'pain'},
  {t:'Bientôt',d:'Prochain projet en préparation.',href:'',w:92,h:300},
  {t:'Bientôt',d:'',href:'',w:86,h:270}
 ];
 const ICO={
+ pain:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 20V11a4 4 0 0 1 2-7h10a4 4 0 0 1 2 7v9z"/><path d="M10 9v3M14 9v3"/></svg>',
  id:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
  gear:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>'
 };
