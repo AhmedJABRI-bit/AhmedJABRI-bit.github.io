@@ -174,9 +174,9 @@ nav a:hover,nav a.on{border-color:var(--blue);color:var(--blue)}
 .pin{padding:96px clamp(16px,4vw,56px) 64px 0}
 /* .hs : la section se fige et les étiquettes glissent. svh : hauteur stable quand la barre de Safari se replie. */
 .hs .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;padding-top:88px;padding-bottom:28px}
-.hs h2{font-size:clamp(44px,6vw,88px)}
-.hs .pic{aspect-ratio:auto;flex:1 1 0;min-height:84px;max-height:220px}.hs .pic svg{max-height:60%}
-.hs .lead{margin-bottom:20px}.hs.sanslead .lead,.hs.sanspied .lb{display:none}
+.hs h2{font-size:clamp(44px,5vw,72px);margin-bottom:14px}
+.hs .pic{flex:none}.hs .petit .pic{aspect-ratio:auto;flex:1 1 0;min-height:80px;max-height:calc(min(540px,72vw)*9/21)}.hs .pic svg{max-height:60%}
+.hs .lead{margin-bottom:20px}.hs.sanslead .lead,.hs .sanspied .lb{display:none}
 .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:24px}
 .hs .rail{display:flex;gap:28px;flex:1;min-height:0;will-change:transform;align-items:stretch}
 .label{background:var(--bg);border:2px solid var(--ink);display:flex;flex-direction:column}
@@ -185,7 +185,7 @@ nav a:hover,nav a.on{border-color:var(--blue);color:var(--blue)}
 .lt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:2px solid var(--ink);font-size:13px;font-weight:600}
 .lt b{background:var(--ink);color:var(--bg);padding:2px 8px}
 .pic{position:relative;overflow:hidden;aspect-ratio:21/9;background:repeating-linear-gradient(135deg,var(--soft) 0 2px,transparent 2px 12px);display:grid;place-items:center;color:var(--blue);border-bottom:2px solid var(--ink);flex:none}
-.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--fond,#fff)} /* image entière et centrée ; --fond remplit les côtés */
 .pic svg{width:54px;height:54px}
 .label h3{font-size:clamp(26px,2.6vw,34px);text-transform:uppercase;padding:16px 16px 12px}
 .voir{align-self:flex-start;margin:0 16px 14px;font-weight:600}
@@ -203,7 +203,7 @@ nav a:hover,nav a.on{border-color:var(--blue);color:var(--blue)}
 .lt{padding:7px 10px;font-size:12px}.label h3{font-size:23px;padding:10px 10px 7px}.voir{margin:0 10px 8px;font-size:14px}
 .fields div{padding:7px;font-size:12px;line-height:1.35;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:11 5 5;-webkit-hyphenate-limit-before:5;-webkit-hyphenate-limit-after:5;overflow-wrap:break-word}.fields span{font-size:11px;margin-bottom:2px}
 .lb{padding:8px 10px;gap:8px}.chips{gap:4px}.chips span{font-size:11px;padding:1px 6px}.bc{font-size:8px}.bc svg{height:24px;width:76px}
-.hs .pin{padding-top:76px;padding-bottom:16px}.hs h2{margin:2px 0 8px}.hs .lead{margin-bottom:12px}.hs .rail{gap:14px}.hs .label{width:min(100%,400px)}}
+.hs .pin{padding-top:76px;padding-bottom:16px}.hs h2{margin:2px 0 8px}.hs .lead{margin-bottom:12px}.hs .rail{gap:14px}.hs .label{width:min(100%,400px)}.hs .petit .pic{max-height:calc(min(100vw - 60px,400px)*9/21)}}
 </style>
 <section id="projets">
   <div class="pin" id="pin">
@@ -344,23 +344,23 @@ const ICONS={
  wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg>',
  route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7.5"/></svg>'
 };
-/* img : image du projet, dans le dossier "images" (facultatif) ; u : lien vers le projet (facultatif) */
+/* img : image du projet, dans le dossier "images" (facultatif, idéalement au format 21:9) ; fond : couleur autour de l'image ; u : lien vers le projet (facultatif) */
 const PROJECTS=[
- {code:'AJ-ATELIER-26',img:'images/atelier-101.webp',icon:'gear',u:'../atelier-production/',
+ {code:'AJ-ATELIER-26',img:'images/atelier-101.webp',fond:'#0b5a66',icon:'gear',u:'../atelier-production/',
   tag:['En ligne','Live'],kind:['Projet personnel','Personal project'],
   t:['Atelier 101 : une ligne de production à régler','Atelier 101: a production line to tune'],
   pb:['Les outils de supply chain s\'apprennent séparément, alors qu\'une décision d\'atelier les touche tous.','Supply chain tools are taught one by one, yet a single shop-floor decision affects them all.'],
   did:['Une ligne animée dont on règle les machines, reliée à onze outils : prévisions, stocks, MRP, TRS, ordonnancement…','An animated line with adjustable machines, linked to eleven tools: forecasting, stock, MRP, OEE, scheduling…'],
   res:['Chaque réglage montre le goulot et recalcule les onze décisions en direct, sur huit produits d\'exemple.','Every change reveals the bottleneck and recalculates all eleven decisions live, across eight sample products.'],
   tools:['MRP','TRS','Ordonnancement','Programmation linéaire']},
- {code:'AJ-ZERO-27',img:'images/zero-invendu.webp',icon:'leaf',u:'../zero-invendu/',
+ {code:'AJ-ZERO-27',img:'images/zero-invendu.webp',fond:'#2a2233',icon:'leaf',u:'../zero-invendu/',
   tag:['En cours','In progress'],kind:['Projet personnel','Personal project'],
   t:['Zéro Invendu : prévoir pour moins jeter','Zéro Invendu: forecast more, waste less'],
   pb:['Les petits commerces jettent une partie de leurs invendus faute d\'outils pour anticiper leurs ventes.','Small shops throw away unsold goods because they lack tools to anticipate sales.'],
   did:['Je propose gratuitement à des commerçants de prévoir leurs ventes pour ajuster commandes et production.','I offer shopkeepers free sales forecasts to adjust orders and production.'],
   res:['Pilote prévu en janvier 2027. Les résultats seront publiés une fois mesurés.','Pilot planned for January 2027. Results will be published once measured.'],
   tools:['Supply chain','IA','Excel']},
- {code:'AJ-NEST-26',img:'images/decoupe-laser.svg',icon:'route',
+ {code:'AJ-NEST-26',img:'images/decoupe-laser.svg',fond:'#e9ecf5',icon:'route',
   tag:['Terminé','Done'],kind:['Cours – Recherche opérationnelle','Course – Operations research'],
   t:['Optimisation de découpe laser (nesting)','Laser-cutting optimisation (nesting)'],
   pb:['Des pièces mal placées sur une tôle génèrent des chutes de matière coûteuses.','Poorly placed parts on a metal sheet create costly material waste.'],
@@ -375,11 +375,11 @@ const PROJECTS=[
   res:['Recommandations pour optimiser la ventilation.','Recommendations to optimise ventilation.'],
   tools:['R','Statistiques','Amélioration continue']},
  {code:'AJ-MC-26',img:'images/poster-monte-carlo.jpg',icon:'dice',u:'images/poster-monte-carlo.jpg',ul:['Voir le poster','See the poster'],
-  tag:['Terminé','Done'],kind:['Projet de groupe · Apprentissage automatique','Group project · Machine learning'],
-  t:['Monte Carlo : une régression est-elle fiable ?','Monte Carlo: how reliable is a regression?'],
-  pb:['Tester la fiabilité de la pente d\'une régression quand le bruit grandit avec |x| (variance non constante), à partir d\'une vraie droite connue y = 2 + 0,6x.','Testing how reliable a regression slope is when the noise grows with |x| (non-constant variance), starting from a known true line y = 2 + 0.6x.'],
-  did:['Simulations Monte Carlo pour plusieurs tailles d\'échantillon : biais de la pente, écart-type réel et couverture des intervalles de confiance, puis poster de synthèse en groupe de quatre.','Monte Carlo simulations for several sample sizes: slope bias, actual standard deviation and confidence-interval coverage, then a summary poster in a group of four.'],
-  res:['Pente sans biais (≈ 0,60), mais écart-type réel 1,32 fois la théorie et IC à 95 % qui ne couvre que ~85 % : plus de données ne corrige pas la couverture.','Unbiased slope (≈ 0.60), but the actual standard deviation is 1.32× the theory and the 95% CI only covers ~85%: more data does not fix the coverage.'],
+  tag:['Terminé','Done'],kind:['Groupe · Apprentissage automatique','Group · Machine learning'],
+  t:['Monte Carlo : une régression est-elle fiable ?','Monte Carlo: how reliable is a regression?'],
+  pb:['Tester la fiabilité de la pente d\'une régression quand le bruit grandit avec |x| (variance non constante).','Testing how reliable a regression slope is when the noise grows with |x| (non-constant variance).'],
+  did:['Simulations pour plusieurs tailles d\'échantillon : biais, écart-type réel et couverture des intervalles, puis poster à quatre.','Simulations for several sample sizes: bias, actual standard deviation and interval coverage, then a poster in a group of four.'],
+  res:['Pente sans biais, mais écart-type 1,32 fois la théorie et IC à 95 % qui ne couvre que ~85 %, même avec plus de données.','Unbiased slope, but a standard deviation 1.32× the theory and a 95% CI that only covers ~85%, even with more data.'],
   tools:['Simulation Monte Carlo','Régression linéaire','Statistiques','Poster scientifique']}
 ];
 /* EXPÉRIENCES – imgs : tes photos dans le dossier "images", par exemple
@@ -440,7 +440,7 @@ function render(){
   if(PROJECTS.length)$('rail').innerHTML=PROJECTS.map(p=>`
    <article class="label">
     <div class="lt"><span>${esc(p.kind[L])}</span><b>${esc(p.tag[L])}</b></div>
-    <div class="pic">${ICONS[p.icon]}${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>
+    <div class="pic">${ICONS[p.icon]}${p.img?`<img src="${esc(p.img)}?v=2" alt=""${p.fond?` style="--fond:${p.fond}"`:''} onerror="this.remove()">`:''}</div>
     <h3>${esc(p.t[L])}</h3>${p.u?`<a class="voir" href="${esc(p.u)}">${p.ul?esc(p.ul[L]):(L?'Open the project (in French)':'Ouvrir le projet')} →</a>`:''}
     <div class="fields"><div><span>${F[0][L]}</span>${esc(p.pb[L])}</div><div><span>${F[1][L]}</span>${esc(p.did[L])}</div><div><span>${F[2][L]}</span>${esc(p.res[L])}</div></div>
     <div class="lb"><div class="chips">${p.tools.map(t=>`<span>${esc(tr(t))}</span>`).join('')}</div><div class="bc">${barcode(p.code)}${esc(p.code)}</div></div>
@@ -474,16 +474,18 @@ function observe(){document.querySelectorAll('.rv:not(.in)').forEach(el=>io.obse
 /* Projets : la section se fige, les étiquettes glissent, puis la page reprend (ordinateur et téléphone) */
 const sec=$('projets'),pin=$('pin'),rail=$('rail');
 let hsOn=false,hsDist=0,arrets=[];
-const deborde=()=>[...rail.children].some(l=>l.scrollHeight>l.clientHeight+1);
+const tropHaut=l=>l.scrollHeight>l.clientHeight+1,deborde=()=>[...rail.children].some(tropHaut);
 function setupHS(){
-  rail.style.transform='';sec.style.height='';sec.classList.remove('sanslead','sanspied');
+  rail.style.transform='';sec.style.height='';sec.classList.remove('sanslead');
+  for(const l of rail.children)l.classList.remove('petit','sanspied');
   hsOn=PROJECTS.length>1&&!reduce;
   sec.classList.toggle('hs',hsOn);
   if(!hsOn)return;
-  /* écran bas : on retire la phrase d'introduction, puis les outils (jamais l'image) ; si ça ne tient toujours pas, liste verticale */
+  /* écran bas : on retire la phrase d'introduction, puis, seulement sur l'étiquette trop longue, on réduit l'image et on
+     retire les outils ; si ça ne tient toujours pas, liste verticale */
   if(deborde())sec.classList.add('sanslead');
-  if(deborde())sec.classList.add('sanspied');
-  if(deborde()){hsOn=false;sec.classList.remove('hs','sanslead','sanspied');return}
+  for(const c of ['petit','sanspied'])for(const l of rail.children)if(tropHaut(l))l.classList.add(c);
+  if(deborde()){hsOn=false;sec.classList.remove('hs','sanslead');return}
   hsDist=Math.max(0,rail.lastElementChild.getBoundingClientRect().right-rail.getBoundingClientRect().left-rail.clientWidth);
   sec.style.height=(pin.offsetHeight+hsDist)+'px';
   /* arrêts : défilement qui place chaque étiquette au centre */
