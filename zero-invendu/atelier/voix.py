@@ -24,14 +24,14 @@ def suit(x, monte, descend, pas=32):  # enveloppe du son : monte vite, redescend
     n = len(x) // pas; e = np.sqrt((x[:n*pas].reshape(n, pas) ** 2).mean(1)); a, b = (np.exp(-pas / SR / t) for t in (monte, descend)); y = 0.; s = np.empty(n)
     for i, v in enumerate(e): y = max(v, 0) + (y - v) * (a if v > y else b); s[i] = y
     return np.interp(np.arange(len(x)), np.arange(n) * pas + pas / 2, s)
-def timbre(sons, dose=.6, borne=5.):  # filtre commun à toutes les phrases
+def timbre(sons, dose=.4, borne=4.):  # filtre commun à toutes les phrases
     n = 8192; w = np.hanning(n); P = sum(abs(np.fft.rfft(x[i:i+n] * w)) ** 2 for x in sons for i in range(0, len(x) - n, n // 2)); fr = np.fft.rfftfreq(n, 1 / SR)
     a = np.array([10 * np.log10(P[(fr >= b / 1.122) & (fr < b * 1.122)].sum() + 1e-12) for b in TIERS]); e = np.array(PAROLE) - a; e = np.clip((e - np.median(e)) * dose, -borne, borne)
     e = np.convolve(np.r_[e[0], e, e[-1]], [.25, .5, .25], 'valid'); g = np.interp(np.log2(np.maximum(fr, 20)), np.log2(TIERS), e); h = np.fft.irfft(dB(g), n); return np.roll(h, 1024)[:2048] * np.hanning(2048), e
 def prise(x):
-    x = sosfilt(butter(3, 75, 'high', fs=SR, output='sos'), x); e = suit(x, .004, .03); v = np.flatnonzero(e > e.max() * dB(-38))
+    x = sosfilt(butter(3, 75, 'high', fs=SR, output='sos'), x); e = suit(x, .004, .03); v = np.flatnonzero(e > e.max() * dB(-46))  # les respirations restent
     x = x[max(0, v[0] - int(.03 * SR)):v[-1] + int(.12 * SR)].copy(); a, z = int(.012 * SR), int(.09 * SR); x[:a] *= np.linspace(0, 1, a); x[-z:] *= np.cos(np.linspace(0, np.pi / 2, z)) ** 2
-    x *= dB(-20 - lufs(x)); g = 20 * np.log10(suit(x, .006, .14) + 1e-9); x *= dB(-np.maximum(0, g + 22) * .5)  # adoucit les écarts de volume
+    x *= dB(-20 - lufs(x)); g = 20 * np.log10(suit(x, .006, .14) + 1e-9); x *= dB(-np.maximum(0, g + 22) * .35)  # adoucit un peu les écarts de volume
     return x * dB(VOIX - lufs(x))
 def parole(v, seuil=-34):  # moments où la voix parle, en secondes
     e = suit(v, .005, .08) > dB(VOIX + seuil + 16); c = np.flatnonzero(np.diff(np.r_[0, e, 0])); out = []

@@ -1,64 +1,48 @@
 {
  "phrases": [
   {
-   "debut": 0.8,
-   "texte": "Zéro Invendu, c'est l'histoire d'une journée, sur un boulevard de commerces."
+   "debut": 1.3,
+   "texte": "Zéro Invendu, on vous explique. Prenez une rue, avec ses commerces."
   },
   {
-   "debut": 5.75,
-   "texte": "Le matin, la vitrine est pleine."
+   "debut": 6.14,
+   "texte": "Le matin, les vitrines sont pleines. Combien en faire ? Franchement, on devine."
   },
   {
-   "debut": 8.1,
-   "texte": "Combien produire ? On devine."
+   "debut": 10.79,
+   "texte": "Un jour, y en a trop. Un autre, y en a pas assez, et des clients repartent sans rien."
   },
   {
-   "debut": 10.7,
-   "texte": "Un jour, il en reste trop. Un autre, des clients repartent les mains vides."
+   "debut": 16.9,
+   "texte": "Et le soir, tout ce qui reste, on le sort, et on le jette. Demain, personne n'en voudra."
   },
   {
-   "debut": 16.05,
-   "texte": "Le soir, tout sort sur le trottoir."
+   "debut": 26.1,
+   "texte": "Et demain ? Rebelote."
   },
   {
-   "debut": 19.7,
-   "texte": "Ce qui n'est pas vendu aujourd'hui, ne se vendra pas demain."
+   "debut": 28.93,
+   "texte": "Alors, on rembobine. Et cette fois, on prévoit."
   },
   {
-   "debut": 25.7,
-   "texte": "Et demain, on recommence."
+   "debut": 32.42,
+   "texte": "Tous les jours, on note ce qui est vendu, et ce qui reste."
   },
   {
-   "debut": 28.3,
-   "texte": "Et si on rembobinait ?"
+   "debut": 35.38,
+   "texte": "On regarde la météo, les vacances, les jours fériés."
   },
   {
-   "debut": 29.83,
-   "texte": "Cette fois, avec une prévision."
+   "debut": 38.61,
+   "texte": "Et chaque soir, on vous dit combien en faire pour demain."
   },
   {
-   "debut": 32.3,
-   "texte": "Chaque jour, on relève les ventes et les invendus."
+   "debut": 41.99,
+   "texte": "Après, on compare : ce que vous jetiez avant, et ce que vous jetez maintenant."
   },
   {
-   "debut": 35.25,
-   "texte": "On les croise avec la météo et les vacances."
-  },
-  {
-   "debut": 38.4,
-   "texte": "Chaque soir, on conseille une quantité pour demain."
-  },
-  {
-   "debut": 41.7,
-   "texte": "Et on mesure les invendus, avant, et après."
-  },
-  {
-   "debut": 45.75,
-   "texte": "Le but ? Un trottoir, presque vide."
-  },
-  {
-   "debut": 49.05,
-   "texte": "Zéro Invendu aide les commerces à viser juste."
+   "debut": 46.4,
+   "texte": "Le but ? Que le soir, le trottoir soit presque vide."
   }
  ]
 }

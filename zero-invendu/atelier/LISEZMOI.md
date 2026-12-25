@@ -30,5 +30,5 @@ Vider d'abord les dossiers d'images : celles qui existent ne sont pas refaites. 
 - `three.min.js` est three.js avec un seul changement : l'ombre est lue une fois par pixel au lieu de cinq. Chaque image étant la moyenne de 12 passes, le résultat est le même en beaucoup moins de temps.
 - Le nombre de passes ne doit être multiple ni de 5 ni de 7 (voir `film.js`), sinon le flou de mouvement se dédouble.
 - Tester avec WebKit, le moteur de Safari, et un serveur qui sait envoyer un morceau de fichier (requêtes « Range ») : sans cela, Safari ne lit pas la vidéo.
-- La voix est une voix de synthèse : modèle Kyutai TTS 1.6B (kyutai.org, CC BY 4.0), timbre d'après le lecteur 2216 du corpus CML-TTS (openslr.org/146, CC BY 4.0). Garder ce crédit tant qu'elle est utilisée. Pour refaire une phrase avec ce modèle, écrire « invendu » sans majuscule : avec, il le prononce mal.
+- La voix est une voix de synthèse : modèle VoxCPM2 (OpenBMB, licence Apache 2.0), d'après un enregistrement publié par Kyutai et libre de droits (CC0, huggingface.co/kyutai/tts-voices). Le texte entier est lu d'une seule traite, puis séparé en onze passages, un par chapitre : c'est ce qui lui garde un ton parlé. Dans le texte à lire, écrire « invendu » sans majuscule.
 - `ahmedjabri.me/zero-invendu/?mesure` affiche à l'écran les images par seconde et les images perdues.
