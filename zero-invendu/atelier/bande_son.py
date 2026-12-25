@@ -133,11 +133,14 @@ def rembobine(p):  # la première journée relue à l'envers, à la vitesse des 
     q = np.array([sosfilt(butter(4, 2400, 'low', fs=SR, output='sos'), c) for c in p]); r = np.array([np.interp(pos, np.arange(N), c) for c in q])
     r = np.array([bande(c, 250, 7500) for c in r]); vib = 1 + .12 * np.sin(2*np.pi*11*u*(z-a)); return n0, n1, r * vib * np.sin(np.pi * np.clip(u, 0, 1)) ** .35
 s_, b_, _ = montage.film(); ETOILE = float(s_[np.argmax(b_ >= 10.42)])
-def main(sortie):
+def morceau():  # la musique et la rue, sans la voix (voir voix.py)
     m = niveau(musique(), -19.5); p = m + rue(); x = np.arange(N) / SR; a, z = montage.REMBOBINE
     n0, n1, r = rembobine(p); coupe = 1 - douce(x, a - .05, a + .18) + douce(x, z - .22, z - .02); p = p * coupe; p[:, n0:n1] += r * .5
-    p = np.array([sosfilt(butter(2, 32, 'high', fs=SR, output='sos'), c) for c in p]) * np.minimum(1, x / .25) * (1 - douce(x, DUREE - 2.6, DUREE - .05)); p = np.tanh(p * 1.15) / 1.15; p *= .84 / abs(p).max()
+    p = np.array([sosfilt(butter(2, 32, 'high', fs=SR, output='sos'), c) for c in p]) * np.minimum(1, x / .25) * (1 - douce(x, DUREE - 2.6, DUREE - .05)); p = np.tanh(p * 1.15) / 1.15; return p * .84 / abs(p).max()
+def ecrit(p, sortie):
     subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','160k',sortie], input=p.T.astype('<f4').tobytes(), check=True)
+def main(sortie):
+    p = morceau(); ecrit(p, sortie)
     print('étoile filante', round(ETOILE, 2), '; accord final', round(FINAL, 2), '; caisses', [round(t, 1) for t, _, _ in instants()])
     for t in range(0, int(DUREE), 3): e = p[:, t*SR:(t+3)*SR]; print(f'{t:3d}-{t+3:<3d}s  moyen {20*np.log10(np.sqrt((e**2).mean())+1e-9):6.1f} dB  crête {20*np.log10(abs(e).max()+1e-9):6.1f} dB')
 if __name__ == '__main__': main(sys.argv[1])

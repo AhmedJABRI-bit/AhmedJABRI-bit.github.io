@@ -300,7 +300,7 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 <script type="module">
 /* Le film est une vraie vidéo : le navigateur la lit seul, le script ne dessine aucune image.
    Le défilement choisit le chapitre. Pour en changer, une deuxième vidéo se place au bon endroit, démarre, puis apparaît en fondu sur la première. */
-const VERSION=4; /* à augmenter ici et dans les adresses « ?v= » quand le film, le son ou les photos changent */
+const VERSION=4,SON=5; /* VERSION : film et photos, à augmenter ici et dans les adresses « ?v= » quand ils changent ; SON : musique et voix */
 const $=id=>document.getElementById(id),R=document.documentElement,borne=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),attends=ms=>new Promise(f=>setTimeout(f,ms));
 const G=window.gsap,CINE=R.classList.contains('cine')&&G&&window.ScrollTrigger&&window.SplitText,DOIGT=matchMedia('(pointer:coarse)').matches||location.search.includes('doigt');
 const simple=()=>{R.classList.remove('cine','doigt');$('va').controls=true;window.ScrollTrigger?.refresh()}; /* la page redevient un simple texte sous la vidéo */
@@ -309,7 +309,7 @@ if(G){G.registerPlugin(ScrollTrigger,SplitText);ScrollTrigger.config({ignoreMobi
 if(CINE&&!DOIGT&&window.Lenis){lenis=new Lenis({autoRaf:true});lenis.on('scroll',ScrollTrigger.update)} /* au doigt, le défilement d'origine est le plus fluide */
 
 async function film(){
-  const infos=await(await fetch('film/chapitres.json?v='+VERSION)).json(),{chapitres:CH,duree:DUREE,etats:E,pas:PAS}=infos,N=CH.length;
+  const infos=await(await fetch('film/chapitres.json?v='+SON)).json(),{chapitres:CH,duree:DUREE,etats:E,pas:PAS}=infos,N=CH.length;
   const bloc=$('film'),scene=$('scene'),cadre=$('cadre'),coupe=$('coupe'),bLire=$('lire'),points=$('points'),ile=$('ile');
   const FONDU=460,evt=(x,nom,ms)=>new Promise((oui,non)=>{const t=setTimeout(()=>{x.removeEventListener(nom,ok);non(new Error(nom))},ms),ok=()=>{clearTimeout(t);oui()};x.addEventListener(nom,ok,{once:true})});
   let v=$('va'),w=null;                 /* vidéo montrée, vidéo de réserve */
@@ -453,17 +453,19 @@ async function film(){
   let large=innerWidth;addEventListener('resize',()=>{const a=P;mesure();if(innerWidth!==large||Math.abs(a-P)>2){large=innerWidth;if(couvert===0){ancre=true;scrollTo(0,rang*P);requestAnimationFrame(()=>{ancre=false})}ScrollTrigger.refresh()}});
   for(const x of[$('passer'),$('voir')])x.addEventListener('click',e=>{e.preventDefault();ancre=true;geste=null;pose(Math.max(0,scrollY)/P);const y=scrollY+H;if(lenis)lenis.scrollTo(y,{duration:1.2,force:true,onComplete:()=>{ancre=false}});else{scrollTo({top:y,behavior:'smooth'});setTimeout(()=>{ancre=false},1100)}});
 
-  /* ——— bande-son : un seul morceau, composé pour ce film et calé dessus (voir atelier/bande_son.py) ——— */
+  /* ——— bande-son : la musique et la voix en un seul morceau, calé sur le film (voir atelier/bande_son.py et voix.py)
+     voix de synthèse : Kyutai TTS 1.6B, timbre d'après le corpus CML-TTS (CC BY 4.0) ——— */
   const son=(()=>{
     const bt=$('son');let ctx,maitre,tampon=null,src=null,gs=null,t0=0,d0=0,actif=false,octets=null,pret=null;
-    const lis=()=>octets??=fetch('son/film.mp3?v='+VERSION).then(r=>{if(!r.ok)throw new Error('son '+r.status);return r.arrayBuffer()}).catch(e=>{octets=null;throw e});
+    const lis=()=>octets??=fetch('son/film.mp3?v='+SON).then(r=>{if(!r.ok)throw new Error('son '+r.status);return r.arrayBuffer()}).catch(e=>{octets=null;throw e});
     async function monte(){tampon=await ctx.decodeAudioData(await lis())}
     const latence=()=>borne(ctx.outputLatency||ctx.baseLatency||0,0,.35),coupe=(d=.2)=>{if(!src)return;const t=ctx.currentTime;gs.gain.cancelScheduledValues(t);gs.gain.setTargetAtTime(0,t,d/3);src.stop(t+d*2);src=null};
     function cale(d=.06){ /* repart de l'image montrée, en se fondant avec ce qui jouait */
       if(!actif||!tampon)return;coupe(d);if(v.paused||!visible())return;if(ctx.state!=='running')ctx.resume();const t=ctx.currentTime+.02,pos=v.currentTime+.02+latence();if(pos>=tampon.duration)return;
       src=ctx.createBufferSource();src.buffer=tampon;gs=ctx.createGain();gs.gain.setValueAtTime(0,t);gs.gain.linearRampToValueAtTime(1,t+d);src.connect(gs).connect(maitre);src.start(t,pos);t0=t;d0=pos}
     const ecart=()=>src?ctx.currentTime-t0+d0-v.currentTime-latence():0;
-    setInterval(()=>{if(src&&!v.paused&&!occupe&&Math.abs(ecart())>.1)cale(.12)},1000);
+    const parle=()=>infos.voix?.some(([a,z])=>v.currentTime>a-.15&&v.currentTime<z+.1);
+    setInterval(()=>{if(!src||v.paused||occupe)return;const p=parle();if(Math.abs(ecart())>(p?.25:.1))cale(p?.12:.3)},400); /* un petit écart se rattrape entre deux phrases, jamais au milieu d'un mot */
     const dit=()=>{bt.setAttribute('aria-pressed',actif);bt.setAttribute('aria-label',actif?'Couper le son':'Activer le son')};
     async function allume(x){
       actif=x;dit();if(!x){coupe(.3);return}
@@ -471,7 +473,7 @@ async function film(){
         if(!maitre){maitre=ctx.createGain();maitre.gain.value=.9;maitre.connect(ctx.destination)}ctx.resume();await(pret??=monte());cale(.25)}
       catch(e){console.warn('Son indisponible',e);actif=false;pret=null;dit()}}
     bt.addEventListener('click',()=>allume(!actif));
-    $('avecson').addEventListener('click',()=>{allume(true);if(v.currentTime>1.2)vers(0);else{veut=true;regle()}});
+    $('avecson').addEventListener('click',async()=>{const p=allume(true);if(!tampon)await Promise.race([p,attends(3000)]);if(v.currentTime>.6)vers(0);else{veut=true;regle()}}); /* le son d'abord prêt, puis le film depuis le début : la première phrase s'entend en entier */
     if(!navigator.connection?.saveData)setTimeout(()=>lis().catch(()=>{}),3500);
     return{cale,coupe,ecart,get actif(){return actif},get etat(){return ctx&&{etat:ctx.state,joue:!!src,ecart:ecart()}}}
   })();
