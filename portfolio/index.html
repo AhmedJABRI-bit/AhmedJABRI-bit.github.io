@@ -490,30 +490,60 @@ rail.addEventListener('focusin',e=>{
   scrollTo({top:sec.offsetTop+Math.min(hsDist,x)});
 });
 
-/* Au repos (doigt levé, élan fini), l'étiquette se centre toute seule. Doigt et molette seulement :
+/* Dès que le doigt se lève, l'étiquette part se centrer, à la vitesse du geste. Doigt et molette seulement :
    le clavier, la barre de défilement et les liens du menu gardent leur position exacte. */
-let doigt=false,geste=false,depart=0,derniere=0,seuil=.3,repos=0,glisse=0; /* derniere : position avant le geste, car « wheel » peut arriver page déjà déplacée */
+let doigt=false,geste=false,seuil=.3,repos=0,glisse=0;
+let depart=0,derniere=0;            /* derniere : position avant le geste, car « wheel » peut arriver page déjà déplacée */
+let traces=[],vPage=0,tPage=0;      /* derniers points du doigt ; vitesse de la page (px/ms) */
 const stopGlisse=()=>{cancelAnimationFrame(glisse);glisse=0};
-function centre(){
-  if(!geste||doigt||!hsOn||!hsDist||(window.visualViewport&&visualViewport.scale>1.01))return;
-  geste=false;
+const libre=()=>!geste||doigt||glisse||!hsOn||!hsDist||(window.visualViewport&&visualViewport.scale>1.01);
+function centre(v=0){
+  if(libre())return;
   const haut=sec.offsetTop,y=scrollY-haut,d=depart-haut;
-  if(y<=0||y>=hsDist)return; /* on entre dans la section ou on en sort : la page reste libre */
+  if(y<=0||y>=hsDist)return;        /* on entre dans la section ou on en sort : la page reste libre */
+  const vise=y+v*420;               /* où l'élan s'arrêterait */
+  if(vise<0||vise>hsDist)return;    /* élan qui quitte la section : on le laisse faire */
   let i=0;while(i<arrets.length-2&&arrets[i+1]<=y)i++;
-  const a=arrets[i],b=arrets[i+1],f=(y-a)/(b-a);
-  /* petit geste : on suit sa direction ; long élan : l'étiquette la plus proche */
-  const court=d>=a-2&&d<=b+2,but=haut+(court&&y!==d?(y>d?(f>seuil?b:a):(f<1-seuil?a:b)):(f<.5?a:b));
-  const de=scrollY,ecart=but-de,duree=Math.min(520,260+Math.abs(ecart)*.9);let t0=0;
-  if(Math.abs(ecart)<1)return;
-  const pas=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/duree);scrollTo({top:de+ecart*(1-(1-k)**3),behavior:'instant'});glisse=k<1?requestAnimationFrame(pas):0};
+  const a=arrets[i],b=arrets[i+1],f=(y-a)/(b-a);let but;
+  if(Math.abs(v)>.18){              /* élan : l'étiquette visée, au moins la suivante dans le sens du geste */
+    but=arrets.reduce((m,x)=>Math.abs(x-vise)<Math.abs(m-vise)?x:m);
+    if(v>0&&but<b)but=b;if(v<0&&but>a)but=a;
+  }else if(d>=a-2&&d<=b+2&&y!==d)but=y>d?(f>seuil?b:a):(f<1-seuil?a:b);
+  else but=f<.5?a:b;
+  geste=false;clearTimeout(repos);
+  const A=scrollY-haut-but;if(Math.abs(A)<.5)return;
+  if(v*A>0)v=0;
+  const w=Math.max(.013,Math.abs(v/A)),B=v+w*A;let t0=performance.now(),pose=scrollY;
+  const pas=()=>{
+    /* si l'élan du téléphone continue malgré tout, on le laisse finir au lieu de lutter contre lui */
+    if(Math.abs(scrollY-pose)>3){glisse=0;geste=true;attend();return}
+    const t=performance.now()-t0,e=(A+B*t)*Math.exp(-w*t),fini=Math.abs(e)<.5;
+    scrollTo({top:haut+but+(fini?0:e),behavior:'instant'});pose=scrollY;
+    glisse=fini?0:requestAnimationFrame(pas);
+  };
   glisse=requestAnimationFrame(pas);
 }
-const attend=()=>{clearTimeout(repos);if(geste&&!doigt)repos=setTimeout(centre,130)};
+const attend=()=>{clearTimeout(repos);if(geste&&!doigt)repos=setTimeout(centre,90)};
 const debut=()=>{stopGlisse();if(!geste){geste=true;depart=derniere}};
-addEventListener('touchstart',()=>{doigt=true;clearTimeout(repos);geste=false;seuil=.3;debut()},{passive:true});
-for(const n of ['touchend','touchcancel'])addEventListener(n,e=>{doigt=e.touches.length>0;attend()},{passive:true});
-addEventListener('wheel',e=>{if(!e.ctrlKey){seuil=.12;debut();attend()}},{passive:true});
-addEventListener('scroll',()=>{derniere=scrollY;if(!glisse)attend()},{passive:true});
+const point=e=>{const t=e.timeStamp;traces.push([t,e.touches[0].clientY]);while(t-traces[0][0]>90)traces.shift()};
+addEventListener('touchstart',e=>{doigt=true;clearTimeout(repos);geste=false;seuil=.3;debut();traces=[];point(e)},{passive:true});
+addEventListener('touchmove',e=>{if(e.touches.length===1)point(e);else traces=[]},{passive:true});
+for(const n of ['touchend','touchcancel'])addEventListener(n,e=>{
+  doigt=e.touches.length>0;if(doigt)return;
+  const t=e.timeStamp,p=traces[0],q=traces.at(-1);
+  const v=p&&q&&q[0]-p[0]>8&&t-q[0]<60?(p[1]-q[1])/(q[0]-p[0]):performance.now()-tPage<50?vPage:0; /* Android espace les points du doigt : on prend alors la vitesse de la page */
+  centre(v);attend();
+},{passive:true});
+addEventListener('wheel',e=>{if(!e.ctrlKey){seuil=.12;traces=[];debut();attend()}},{passive:true});
+addEventListener('scroll',()=>{
+  const t=performance.now(),dt=t-tPage,y=scrollY;
+  if(dt>4){const v=dt<60?(y-derniere)/dt:0,ralentit=Math.abs(v)<Math.abs(vPage);vPage=v;tPage=t;
+    derniere=y;
+    /* élan venu d'en dehors de la section : on prend le relais dès qu'il ralentit, sans attendre l'arrêt */
+    if(!glisse&&traces.length&&ralentit&&v&&Math.abs(v)<.35)centre(v)}
+  else derniere=y;
+  if(!glisse)attend();
+},{passive:true});
 for(const n of ['keydown','mousedown'])addEventListener(n,()=>{stopGlisse();geste=false;clearTimeout(repos)});
 
 /* La route */
