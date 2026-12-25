@@ -4,22 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atelier 101</title>
-<meta name="description" content="Atelier interactif de génie industriel : ligne de production animée et onze outils de cours. Fait par Ahmed Jabri.">
+<meta name="description" content="Une ligne de production animée à manipuler, et onze décisions de supply chain recalculées en direct : prévisions, stocks, MRP, équilibrage, ordonnancement, TRS, qualité. Fait par Ahmed Jabri.">
 <meta name="author" content="Ahmed Jabri">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-<header><h1>Atelier 101</h1><p>Une ligne à piloter, onze méthodes de cours.</p></header>
-<div class="tete"><details id="menu"><summary>Outils</summary><div class="plan"><div><h3>Pratiquer</h3><a href="#ligne">Ligne</a><a href="#formulaire">Formulaire</a></div><div><h3>Produire</h3><a href="#equilibrage">Équilibrage</a><a href="#ordonnancement">Ordonnancement</a><a href="#mrp">MRP</a><a href="#trs">TRS</a><a href="#qualite">Qualité</a></div><div><h3>Prévoir et stocker</h3><a href="#previsions">Prévisions</a><a href="#stocks">Stocks</a><a href="#abc">ABC</a></div><div><h3>Décider</h3><a href="#pert">PERT</a><a href="#attente">Files d’attente</a><a href="#pl">Programmation linéaire</a></div></div></details><nav aria-label="Outils"><a href="#ligne">Ligne</a><a href="#formulaire">Formulaire</a><a href="#equilibrage">Équilibrage</a><a href="#ordonnancement">Ordonnancement</a><a href="#mrp">MRP</a><a href="#trs">TRS</a><a href="#qualite">Qualité</a><a href="#previsions">Prévisions</a><a href="#stocks">Stocks</a><a href="#abc">ABC</a><a href="#pert">PERT</a><a href="#attente">Files d’attente</a><a href="#pl">Programmation linéaire</a></nav><a class="signe" href="../portfolio/"><span>Fait par </span>Ahmed Jabri</a></div>
-<section id="scene" aria-label="Atelier animé"><canvas id="toile" role="img" aria-label="Ligne de production en mouvement. Touche une machine pour la régler."></canvas>
+<header><h1>Atelier 101</h1><p>Une ligne de production à manipuler, et toute la supply chain qui en découle.</p></header>
+<div class="tete"><details id="menu"><summary>Outils</summary><div class="plan"><div><h3>L’usine</h3><a href="#ligne">Ligne</a><a href="#formulaire">Formulaire</a></div><div><h3>Prévoir et acheter</h3><a href="#previsions">Prévisions</a><a href="#abc">ABC</a><a href="#stocks">Stocks</a><a href="#mrp">MRP</a></div><div><h3>Produire</h3><a href="#equilibrage">Équilibrage</a><a href="#ordonnancement">Ordonnancement</a><a href="#trs">TRS</a><a href="#qualite">Qualité</a></div><div><h3>Décider et améliorer</h3><a href="#attente">Files d’attente</a><a href="#pl">Programmation linéaire</a><a href="#pert">PERT</a></div></div></details><nav aria-label="Outils"><a href="#ligne">Ligne</a><a href="#previsions">Prévisions</a><a href="#abc">ABC</a><a href="#stocks">Stocks</a><a href="#mrp">MRP</a><a href="#equilibrage">Équilibrage</a><a href="#ordonnancement">Ordonnancement</a><a href="#trs">TRS</a><a href="#qualite">Qualité</a><a href="#attente">Files d’attente</a><a href="#pl">Programmation linéaire</a><a href="#pert">PERT</a><a href="#formulaire">Formulaire</a></nav><a class="signe" href="../portfolio/"><span>Fait par </span>Ahmed Jabri</a></div>
+<section id="scene" aria-label="Atelier animé"><div class="produit"><div><p id="prang"></p><h2 id="pnom" aria-live="polite"></h2><p id="pphr"></p></div><button data-a="regen" class="regen">Régénérer une autre ligne</button></div><canvas id="toile" role="img" aria-label="Ligne de production en mouvement. Touchez une machine pour la régler."></canvas>
 <div class="barre"><button id="pause">Pause</button><button data-v="30">Lent</button><button data-v="120">Rapide</button><button data-v="600">Très rapide</button><output id="horloge"></output></div></section>
 <main id="vue"></main>
-<footer><p>Fait par <a href="../portfolio/">Ahmed Jabri</a>, étudiant en génie industriel.</p>Les données affichées au départ sont des exemples inventés. Tes saisies restent dans ce navigateur. <a href="#prive">Accès privé</a></footer>
+<footer><p>Fait par <a href="../portfolio/">Ahmed Jabri</a>, étudiant en génie industriel.</p>Les huit produits et leurs chiffres sont des exemples inventés. Vos saisies restent dans ce navigateur. <a href="#prive">Accès privé</a></footer>
 <script src="calc.js"></script>
 <script src="calc-plus.js"></script>
-<script src="app.js?v=2"></script>
+<script src="usine.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
