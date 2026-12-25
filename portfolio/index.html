@@ -373,7 +373,14 @@ const PROJECTS=[
   pb:['Repérer des pics de pollution dans un bâtiment à partir de mesures de capteurs.','Spotting pollution peaks in a building from sensor measurements.'],
   did:['Analyse des données capteurs sous RStudio et détection des anomalies polluantes.','Sensor data analysis in RStudio and detection of pollution anomalies.'],
   res:['Recommandations pour optimiser la ventilation.','Recommendations to optimise ventilation.'],
-  tools:['R','Statistiques','Amélioration continue']}
+  tools:['R','Statistiques','Amélioration continue']},
+ {code:'AJ-MC-26',img:'images/poster-monte-carlo.png',icon:'dice',u:'images/poster-monte-carlo.png',ul:['Voir le poster','See the poster'],
+  tag:['Terminé','Done'],kind:['Projet de groupe · Apprentissage automatique','Group project · Machine learning'],
+  t:['Monte Carlo : une régression est-elle fiable ?','Monte Carlo: how reliable is a regression?'],
+  pb:['Tester la fiabilité de la pente d\'une régression quand le bruit grandit avec |x| (variance non constante), à partir d\'une vraie droite connue y = 2 + 0,6x.','Testing how reliable a regression slope is when the noise grows with |x| (non-constant variance), starting from a known true line y = 2 + 0.6x.'],
+  did:['Simulations Monte Carlo pour plusieurs tailles d\'échantillon : biais de la pente, écart-type réel et couverture des intervalles de confiance, puis poster de synthèse en groupe de quatre.','Monte Carlo simulations for several sample sizes: slope bias, actual standard deviation and confidence-interval coverage, then a summary poster in a group of four.'],
+  res:['Pente sans biais (≈ 0,60), mais écart-type réel 1,32 fois la théorie et IC à 95 % qui ne couvre que ~85 % : plus de données ne corrige pas la couverture.','Unbiased slope (≈ 0.60), but the actual standard deviation is 1.32× the theory and the 95% CI only covers ~85%: more data does not fix the coverage.'],
+  tools:['Simulation Monte Carlo','Régression linéaire','Statistiques','Poster scientifique']}
 ];
 /* EXPÉRIENCES – imgs : tes photos dans le dossier "images", par exemple
    imgs:[{src:'images/sora-1.jpg',c:['L\'atelier de production','The production floor']}] */
@@ -414,7 +421,7 @@ const CERTS=[
 ];
 /* ====== fin du contenu ====== */
 
-const EN={'Excel avancé':'Advanced Excel','Contrôle qualité':'Quality control','Production':'Production','Gestion des stocks':'Inventory management','Inventaire':'Stocktaking','Logistique':'Logistics','Amélioration continue':'Continuous improvement','Recherche opérationnelle':'Operations research','Optimisation':'Optimisation','Simulation Monte Carlo':'Monte Carlo simulation','Statistiques':'Statistics','IA appliquée aux opérations':'AI for operations','Travail en équipe':'Teamwork','Rigueur':'Rigour','Coordination':'Coordination','IA':'AI','TRS':'OEE','Ordonnancement':'Scheduling','Analyse de données':'Data analysis','Conception d\'IHM':'UI design','Poster scientifique':'Scientific poster','Programmation linéaire':'Linear programming','Modélisation':'Modelling','Excel / Solveur':'Excel / Solver'};
+const EN={'Régression linéaire':'Linear regression','Excel avancé':'Advanced Excel','Contrôle qualité':'Quality control','Production':'Production','Gestion des stocks':'Inventory management','Inventaire':'Stocktaking','Logistique':'Logistics','Amélioration continue':'Continuous improvement','Recherche opérationnelle':'Operations research','Optimisation':'Optimisation','Simulation Monte Carlo':'Monte Carlo simulation','Statistiques':'Statistics','IA appliquée aux opérations':'AI for operations','Travail en équipe':'Teamwork','Rigueur':'Rigour','Coordination':'Coordination','IA':'AI','TRS':'OEE','Ordonnancement':'Scheduling','Analyse de données':'Data analysis','Conception d\'IHM':'UI design','Poster scientifique':'Scientific poster','Programmation linéaire':'Linear programming','Modélisation':'Modelling','Excel / Solveur':'Excel / Solver'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -434,7 +441,7 @@ function render(){
    <article class="label">
     <div class="lt"><span>${esc(p.kind[L])}</span><b>${esc(p.tag[L])}</b></div>
     <div class="pic">${ICONS[p.icon]}${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>
-    <h3>${esc(p.t[L])}</h3>${p.u?`<a class="voir" href="${esc(p.u)}">${L?'Open the project (in French)':'Ouvrir le projet'} →</a>`:''}
+    <h3>${esc(p.t[L])}</h3>${p.u?`<a class="voir" href="${esc(p.u)}">${p.ul?esc(p.ul[L]):(L?'Open the project (in French)':'Ouvrir le projet')} →</a>`:''}
     <div class="fields"><div><span>${F[0][L]}</span>${esc(p.pb[L])}</div><div><span>${F[1][L]}</span>${esc(p.did[L])}</div><div><span>${F[2][L]}</span>${esc(p.res[L])}</div></div>
     <div class="lb"><div class="chips">${p.tools.map(t=>`<span>${esc(tr(t))}</span>`).join('')}</div><div class="bc">${barcode(p.code)}${esc(p.code)}</div></div>
    </article>`).join('');
