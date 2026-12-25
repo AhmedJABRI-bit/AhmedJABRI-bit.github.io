@@ -535,7 +535,7 @@ export function creerScene(canvas, { reduit = false } = {}) {
     renderer.shadowMap.needsUpdate = true; DIRV.copy(DIRJ);
     voute.color.copy(hemi.color); ambBase = amb * (1 - pl*.12); hemi.intensity = ambBase*.42; voute.intensity = ambBase*1.15; mouille = mix(.07,.42,max(nuit, ss(h,18.8,20.4)*.9, pl));
     hemi.color.copy(uC.mil.value).lerp(cA.set('#ffffff'),.62); hemi.groundColor.set('#c9b08c').lerp(cA.set('#3a4270'), nuit);
-    nuMat.color.copy(uC.hor.value).lerp(cA.set('#ffffff'), .6*(1-nuit)).lerp(cA.set('#8d97a8'), pl).multiplyScalar(1 - nuit*.55); nuMat.opacity = .95*(1 - ss(h,20.2,21.2));
+    nuMat.color.copy(uC.hor.value).lerp(cA.set('#ffffff'), .6*(1-nuit)).lerp(cA.set('#8d97a8'), pl).multiplyScalar(1 - nuit*.55); nuMat.opacity = .95*(1 - ss(h,16.6,17.5)); nuages.visible = nuMat.opacity > 0; /* plus de nuages au couchant : à contre-jour, ils feraient des taches brunes */
     nuages.children.forEach(m => { const u = m.userData; m.position.x = ((u.x + t*u.v + h*9 + 1500) % 300) - 150; });
 
     /* boutiques : rideaux, éclairage, vitrines */

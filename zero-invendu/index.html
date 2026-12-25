@@ -26,6 +26,7 @@ h1,h2,h3{font-family:Archivo,sans-serif;font-weight:760;margin:0;text-wrap:balan
 p,ol{margin:0;padding:0}ol{list-style:none}
 a{color:var(--blue)}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.oreille{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 svg.t{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ——— Barre du haut ——— */
@@ -64,12 +65,12 @@ svg.t{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .cine .cadre video{opacity:0;transition:opacity .45s linear}.cine .cadre video.vu{opacity:1}
 .cine .coupe{display:block;position:absolute;inset:0;z-index:4;background:#0b0817;opacity:0;transition:opacity .18s;pointer-events:none}.cine .coupe.vu{opacity:1}
 .cine .voile{display:block;position:absolute;inset:auto 0 0;height:62%;z-index:5;background:linear-gradient(transparent,rgba(12,8,24,.2) 24%,rgba(12,8,24,.62) 58%,rgba(10,7,20,.86));pointer-events:none}
-.cine .voile::before{content:"";position:absolute;left:0;right:0;bottom:calc(100lvh - 150px);height:150px;background:linear-gradient(rgba(12,8,24,.5),rgba(12,8,24,.3) 45%,transparent)} /* la barre du haut reste lisible sur un ciel clair */
+.cine .voile::before{content:"";position:absolute;left:0;right:0;top:calc(62lvh - 100lvh);height:140px;background:linear-gradient(rgba(12,8,24,.38),rgba(12,8,24,.2) 50%,transparent)} /* la barre du haut reste lisible sur un ciel clair */
 .cine .mots{position:absolute;inset:0;padding:0;pointer-events:none}
 .cine .mot{position:absolute;left:0;right:0;bottom:calc(var(--bas) + 106px);padding-top:0;opacity:0;visibility:hidden}
 .cine .mot.titre{opacity:1;visibility:visible}
 .cran{position:absolute;left:0;width:1px;height:1px}
-.cine.doigt{scroll-snap-type:y proximity}.cine.doigt .cran{scroll-snap-align:start;scroll-snap-stop:always}.cine.doigt .suite{scroll-snap-align:start}
+.cine.doigt{scroll-snap-type:y proximity}.cine.doigt .cran{scroll-snap-align:start;scroll-snap-stop:always}.cine.doigt .cran.dernier{scroll-snap-align:none} /* au dernier chapitre, rien ne retient plus la page */
 
 .verre{background:rgba(44,40,62,.66);color:#fff;border:0}
 .cine .commandes{position:absolute;z-index:6;left:0;right:0;bottom:calc(var(--bas) + 28px);display:flex;justify-content:center;align-items:center;gap:10px}
@@ -82,6 +83,7 @@ svg.t{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .points [aria-current]{width:54px}.points [aria-current] i{width:44px;background:rgba(255,255,255,.34)}
 @media(max-width:480px){.cine .passer{background:none!important;color:#fff!important;padding:0 2px;text-shadow:0 0 12px rgba(12,8,24,.5)}}
 @media(max-width:389px){.points{padding:0 8px}.points button{width:14px}.points [aria-current]{width:44px}.points [aria-current] i{width:36px}.cine .commandes{gap:7px}}
+.rond,.avecson,.lancer,.btn,.barreau span{transition:transform .25s cubic-bezier(.3,.7,.3,1.4),background-color .2s,color .2s}.rond:active,.avecson:active,.lancer:active,.btn:active,.volet:active .barreau span{transform:scale(.93)}
 @media(hover:hover){.verre.rond:hover,.passer:hover{background:rgba(255,255,255,.92);color:#0c0e14}.points button:hover i{background:#fff}}
 #son .ondes,#son[aria-pressed=true] .muet{display:none}#son[aria-pressed=true] .ondes{display:block}
 #lire .p,#lire .r,#lire .l{display:none}#lire[data-etat=joue] .p,#lire[data-etat=pause] .l,#lire[data-etat=fin] .r{display:block}
@@ -94,9 +96,12 @@ svg.t{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .ile .n{display:grid;grid-template-columns:0fr;transition:grid-template-columns .6s cubic-bezier(.3,1.25,.4,1)}.ile .n>span{overflow:hidden;color:#cfd4e4;transition:color .4s}
 .ile .n>span>span{display:block;padding:0 16px 0 1px}.ile .n i{display:inline-block;font-style:normal;min-width:1.2em;text-align:right}
 .ile.plein .n{grid-template-columns:1fr}.ile.trop .n>span{color:#ffa27d}
-.cine .avecson{display:inline-flex;align-items:center;gap:10px;margin-top:22px;height:50px;padding:0 24px 0 20px;border:0;border-radius:99px;background:#fff;color:#0c0e14;font-weight:600;font-size:17px;pointer-events:auto}
+.cine .avecson{display:inline-flex;align-items:center;gap:10px;margin-top:22px;height:50px;padding:0 24px 0 20px;border:0;border-radius:99px;background:#fff;color:#0c0e14;font-weight:600;font-size:17px;text-decoration:none;pointer-events:auto}
 .avecson svg{width:20px;height:20px}
 .cine .lancer:not([hidden]){display:grid;place-items:center;position:absolute;z-index:7;left:50%;top:44%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#0c0e14}.lancer svg{width:36px;height:36px;margin-left:5px}
+@media(orientation:landscape){.cine .cadre img,.cine .cadre video{object-position:50% 78%}} /* fenêtre large : on garde le trottoir, on coupe plutôt le ciel */
+@media(orientation:landscape) and (max-height:700px){.cine .commandes{bottom:calc(var(--bas) + 16px)}.cine .mot{bottom:calc(var(--bas) + 82px)}.mot h2{font-size:clamp(28px,min(5vw,8.6vh),60px)}.mot p{margin-top:9px;font-size:clamp(16px,3vh,20px)}.cine .avecson{margin-top:14px;height:44px;font-size:16px}}
+@media(orientation:landscape) and (max-height:480px){.cine .ile{top:12px}.cine .passer{top:62px}.mot h1{font-size:min(12.4vw,26vh)}.cine .commandes{bottom:calc(var(--bas) + 10px)}.cine .mot{bottom:calc(var(--bas) + 68px)}}
 
 /* ——— La suite ——— */
 .suite{position:relative;z-index:1;background:var(--bg)}
@@ -185,7 +190,9 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.CSS&&CSS.supp
     <div class="cadre" id="cadre">
       <picture><source srcset="film/affiche-m.webp?v=4" media="(orientation:portrait)"><img src="film/affiche.webp?v=4" alt="Grenoble au lever du soleil : un boulevard bordé de commerces, les montagnes et la Bastille au fond" fetchpriority="high"></picture>
       <video id="va" autoplay muted playsinline controls preload="auto" disablepictureinpicture disableremoteplayback aria-label="Une journée sur un boulevard de commerces, du lever du soleil à la nuit">
+        <source src="film/boulevard-m-h265.mp4?v=4" type='video/mp4; codecs="hvc1.1.6.L123.B0"' media="(orientation:portrait)">
         <source src="film/boulevard-m.mp4?v=4" type="video/mp4" media="(orientation:portrait)">
+        <source src="film/boulevard-h265.mp4?v=4" type='video/mp4; codecs="hvc1.1.6.L123.B0"'>
         <source src="film/boulevard.mp4?v=4" type="video/mp4">
       </video>
       <script>{const v=document.getElementById('va');if(document.documentElement.classList.contains('cine'))v.controls=false;else if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.autoplay=false;v.pause()}}</script>
@@ -205,8 +212,10 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.CSS&&CSS.supp
       <div class="mot"><h2>Croiser.</h2><p>Le jour, la météo, les jours fériés, les vacances.</p></div>
       <div class="mot"><h2>Conseiller.</h2><p>Chaque soir, une quantité pour le lendemain.</p></div>
       <div class="mot"><h2>Mesurer.</h2><p>Les invendus avant et après.</p></div>
-      <div class="mot"><h2>Le but : un trottoir presque vide.</h2></div>
+      <div class="mot"><h2>Le but : un trottoir presque vide.</h2>
+        <a class="avecson" id="voir" href="#suite">Découvrir le projet<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></a></div>
     </div>
+    <p class="oreille">Le film montre une journée sur un boulevard de commerces. Le matin, les vitrines sont pleines ; le soir, ce qui n'est pas vendu sort sur le trottoir. Puis la même journée recommence avec une prévision, et le trottoir reste presque vide.</p>
     <div class="ile" id="ile" aria-hidden="true"><span class="h"><i class="astre" id="astre"></i><span id="heure">06:20</span></span><span class="n"><span><span><i id="nb">0</i> invendus</span></span></span></div>
     <a class="passer verre" id="passer" href="#suite">Passer</a>
     <button class="lancer" id="lancer" type="button" aria-label="Lancer le film" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.200v15.600c0 .9 1 1.400 1.700 1l12.500-7.800c.7-.4.700-1.500 0-1.900L7.700 3.200C7 2.800 6 3.300 6 4.200z"/></svg></button>
@@ -389,18 +398,25 @@ async function film(){
   addEventListener('keydown',e=>{if(couvert>.5||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input'))return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();vers(borne(c+d,0,N-1))}});
   document.addEventListener('visibilitychange',()=>{regle();if(document.hidden)son.coupe(.1)});addEventListener('pageshow',regle);
   for(const n of['touchstart','wheel'])addEventListener(n,()=>{reserve();prepare()},{passive:true,once:true}); /* premier geste : la réserve se prépare */
-  matchMedia('(orientation:portrait)').addEventListener('change',()=>{ /* l'autre cadrage du film, au même moment */
-    const t=v.currentTime,x=v;jette();x.src=`film/boulevard${innerWidth<innerHeight?'-m':''}.mp4?v=${VERSION}`;x.load();evt(x,'loadedmetadata',9000).then(()=>{x.currentTime=t;regle()},()=>{})});
+  let h265=v.currentSrc?v.currentSrc.includes('h265'):v.canPlayType('video/mp4; codecs="hvc1.1.6.L123.B0"')!=='';
+  function change(){ /* un autre fichier du même film, au même moment */
+    const t=v.currentTime,x=v;jette();x.src=`film/boulevard${matchMedia('(orientation:portrait)').matches?'-m':''}${h265?'-h265':''}.mp4?v=${VERSION}`;x.load();evt(x,'loadedmetadata',9000).then(()=>{x.currentTime=t;regle()},()=>{})}
+  matchMedia('(orientation:portrait)').addEventListener('change',change);
 
   /* ——— défilement : un cran par chapitre ———
-     m : cran atteint. Il reste toujours autant de crans que de chapitres à voir : quand le film avance tout seul,
-     la page raccourcit par le bas, hors de vue, et le prochain geste mène quand même au chapitre suivant. */
-  let m=0,crans=N-1,P=1,H=1,ancre=false,tCalme=0,touche=false;const marques=[];
+     Un geste mène au chapitre suivant dès qu'il est lancé (geste : au doigt ; repere et seuil : à la molette ou au clavier,
+     où un long défilement en passe un tous les --pas).
+     Il reste toujours autant de crans que de chapitres à voir : quand le film avance tout seul, la page raccourcit par le bas,
+     hors de vue, et la suite arrive toujours juste après le dernier chapitre. */
+  let rang=0,crans=N-1,P=1,H=1,ancre=false,tCalme=0,touche=false,geste=null,repere=0,seuil=60,pas=0;const marques=[]; /* rang : cran où l'on est */
   const sonde=document.createElement('i');sonde.style.cssText='position:absolute;visibility:hidden;width:0;height:var(--pas)';bloc.append(sonde);
-  function mesure(){H=scene.offsetHeight;P=parseFloat(getComputedStyle(sonde).height)||P;for(let i=0;i<=Math.max(crans,1);i++)if(!marques[i]){const e=document.createElement('i');e.className='cran';e.style.top=`calc(var(--pas)*${i})`;bloc.append(e);marques.push(e)}marques.forEach((e,i)=>{e.style.display=i<=crans?'':'none'})}
-  function pose(n){if(n===crans)return;const d=(n-crans)*P;crans=n;bloc.style.setProperty('--crans',n);mesure();ScrollTrigger.getAll().forEach(s=>s.setPositions(s.start+d,s.end+d))}
-  const libre=()=>!touche&&!ancre&&!tCalme&&scrollY<=m*P+1;
-  function accorde(){if(!occupe&&libre())pose(m+N-1-c)}
+  function mesure(){H=scene.offsetHeight;P=parseFloat(getComputedStyle(sonde).height)||P;for(let i=0;i<=Math.max(crans,1);i++)if(!marques[i]){const e=document.createElement('i');e.className='cran';e.style.top=`calc(var(--pas)*${i})`;bloc.append(e);marques.push(e)}marques.forEach((e,i)=>{e.style.display=i<=crans+.01?'':'none'})}
+  function pose(n){if(Math.abs(n-crans)<.002)return;const d=(n-crans)*P;crans=n;bloc.style.setProperty('--crans',n);mesure();ScrollTrigger.getAll().forEach(s=>s.setPositions(s.start+d,s.end+d))}
+  function accorde(){
+    if(occupe||touche||ancre||tCalme||couvert>0)return;
+    let n=Math.max(0,scrollY)/P+N-1-c;if(Math.abs(n-Math.round(n))<.02)n=Math.round(n);pose(n);marques.forEach((e,i)=>e.classList.toggle('dernier',c===N-1&&i>=crans-.01));
+  }
+  const repos=()=>{if(touche)return;geste=null;repere=scrollY;seuil=60}; /* la page ne bouge plus : le prochain mouvement est un nouveau geste */
   function pousse(d){
     if(d>0&&!occupe&&performance.now()-avance<650)return;             /* le film vient d'y passer tout seul */
     const k=borne(c+d,0,N-1);if(k===c)return;
@@ -408,17 +424,23 @@ async function film(){
     vers(k);
   }
   function defile(){
-    const y=Math.max(0,scrollY);
-    clearTimeout(tCalme);tCalme=setTimeout(()=>{tCalme=0;accorde()},180);
+    const y=Math.max(0,scrollY),n=++pas;
+    clearTimeout(tCalme);tCalme=setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(n===pas){tCalme=0;repos();accorde()}})),180); /* calme : 180 ms et deux images sans bouger, même sur un appareil lent */
     const av=couvert;couvert=borne((y-crans*P)/H);if((av<.6)!==(couvert<.6))regle();
     const lu=couvert>1-64/H;if(lu!==R.classList.contains('lu')){R.classList.toggle('lu',lu);$('barre').classList.toggle('pleine',lu);document.querySelector('meta[name=theme-color]').content=lu?getComputedStyle(document.body).backgroundColor:'#120d1f'}
     if(ancre)return;
-    const p=y/P,n=borne(Math.round(p),0,crans);if(n!==m&&Math.abs(p-m)>.54){const d=n-m;m=n;pousse(d)}
+    rang=Math.min(y/P,crans);
+    if(geste){if(Math.abs(y-geste.s)>40)agit(Math.sign(y-geste.s))}
+    else if(couvert>0){repere=crans*P;seuil=Math.max(seuil,P/2)}
+    else if(Math.abs(y-repere)>seuil){const d=Math.sign(y-repere);repere=y;seuil=P;pousse(d)}
   }
+  const agit=d=>{geste=null;pousse(d)};
+  function suisDoigt(e){const t=e.changedTouches[0];if(!geste||!t)return;const dx=geste.x-t.clientX,dy=geste.y-t.clientY,a=Math.abs(dx),b=Math.abs(dy);if(b>44&&b>1.3*a)agit(Math.sign(dy));else if(a>44&&a>1.3*b)agit(Math.sign(dx))}
   addEventListener('scroll',defile,{passive:true});
-  addEventListener('touchstart',()=>{touche=true},{passive:true});for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(!e.touches.length){touche=false;setTimeout(accorde,220)}},{passive:true});
-  let large=innerWidth;addEventListener('resize',()=>{const a=P;mesure();if(innerWidth!==large||Math.abs(a-P)>2){large=innerWidth;if(couvert===0){ancre=true;scrollTo(0,m*P);requestAnimationFrame(()=>{ancre=false})}ScrollTrigger.refresh()}});
-  $('passer').addEventListener('click',e=>{e.preventDefault();ancre=true;pose(m);const y=m*P+H;if(lenis)lenis.scrollTo(y,{duration:1.2,force:true,onComplete:()=>{ancre=false}});else{scrollTo({top:y,behavior:'smooth'});setTimeout(()=>{ancre=false},1100)}});
+  addEventListener('touchstart',e=>{touche=true;seuil=1/0;const t=e.touches[0];geste=e.touches.length===1&&couvert<.02&&!ancre&&t.clientX>22&&t.clientX<innerWidth-22?{x:t.clientX,y:t.clientY,s:scrollY}:null},{passive:true});
+  addEventListener('touchmove',suisDoigt,{passive:true});for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(n==='touchend')suisDoigt(e);if(!e.touches.length){touche=false;setTimeout(()=>{if(!tCalme)repos();accorde()},220)}},{passive:true}); /* un geste très bref compte aussi : l'élan de la page le termine */
+  let large=innerWidth;addEventListener('resize',()=>{const a=P;mesure();if(innerWidth!==large||Math.abs(a-P)>2){large=innerWidth;if(couvert===0){ancre=true;scrollTo(0,rang*P);requestAnimationFrame(()=>{ancre=false})}ScrollTrigger.refresh()}});
+  for(const x of[$('passer'),$('voir')])x.addEventListener('click',e=>{e.preventDefault();ancre=true;geste=null;pose(Math.max(0,scrollY)/P);const y=scrollY+H;if(lenis)lenis.scrollTo(y,{duration:1.2,force:true,onComplete:()=>{ancre=false}});else{scrollTo({top:y,behavior:'smooth'});setTimeout(()=>{ancre=false},1100)}});
 
   /* ——— bande-son : un seul morceau, composé pour ce film et calé dessus (voir atelier/bande_son.py) ——— */
   const son=(()=>{
@@ -444,17 +466,17 @@ async function film(){
   })();
 
   /* ——— départ ——— */
-  const erreur=()=>{if(v.error||v.networkState===3)simple()};v.addEventListener('error',erreur);v.querySelector('source:last-of-type').addEventListener('error',()=>setTimeout(erreur,50));
+  const erreur=()=>{if(!v.error&&v.networkState!==3)return;if(h265){h265=false;change()}else simple()};v.addEventListener('error',erreur);v.querySelector('source:last-of-type').addEventListener('error',()=>setTimeout(erreur,50));
   branche(v);mesure();marque(0);scrollTo(0,0);if(!v.paused&&v.readyState>=2)v.classList.add('vu');suit(v);
   await Promise.race([document.fonts.ready,attends(1200)]);montre(0,true);defile();regle();
   G.fromTo(cadre,{scale:1},{scale:.93,ease:'none',scrollTrigger:{trigger:'#suite',start:'top bottom',end:'top top',scrub:true}}); /* le film recule quand la suite monte dessus */
-  window.__film={get v(){return v},get w(){return w},get c(){return c},get m(){return m},get crans(){return crans},get occupe(){return occupe},get texte(){return texte},get couvert(){return couvert},get P(){return P},son,vers,CH};
+  window.__film={get v(){return v},get w(){return w},get c(){return c},get m(){return +rang.toFixed(2)},get crans(){return crans},get occupe(){return occupe},get texte(){return texte},get couvert(){return couvert},get P(){return P},son,vers,CH};
   if(new URLSearchParams(location.search).has('mesure'))releve();
   function releve(){ /* ahmedjabri.me/zero-invendu/?mesure : relevé affiché à l'écran */
     const p=document.createElement('pre');p.className='releve';document.body.append(p);let t0=0,n=0,pire=0,av=0,vus=0,cour=null;
     const compte=x=>{const f=()=>{if(x!==v)return;vus++;x.requestVideoFrameCallback(f)};x.requestVideoFrameCallback?.(f)};
     (function r(t){if(cour!==v){cour=v;compte(v)}if(av)pire=Math.max(pire,t-av);av=t;n++;if(t-t0>1000){const q=v.getVideoPlaybackQuality?.()||{};
-      p.textContent=`écran ${n}/s, pire attente ${Math.round(pire)} ms\nvidéo ${vus} images/s${v.paused?' (en pause)':''}, perdues ${q.droppedVideoFrames??'?'}/${q.totalVideoFrames??'?'}\nchapitre ${c}, cran ${m}/${crans}, prêt ${v.readyState}, avance ${v.buffered.length?(v.buffered.end(v.buffered.length-1)-v.currentTime).toFixed(0):0} s\nson ${son.actif?Math.round(son.ecart()*1000)+' ms':'coupé'}, ${innerWidth}×${innerHeight} @${devicePixelRatio}`;t0=t;n=pire=vus=0}requestAnimationFrame(r)})(0);
+      p.textContent=`écran ${n}/s, pire attente ${Math.round(pire)} ms\nvidéo ${vus} images/s${v.paused?' (en pause)':''}, perdues ${q.droppedVideoFrames??'?'}/${q.totalVideoFrames??'?'}\nchapitre ${c}, cran ${rang.toFixed(1)}/${crans.toFixed(1)}, prêt ${v.readyState}, avance ${v.buffered.length?(v.buffered.end(v.buffered.length-1)-v.currentTime).toFixed(0):0} s\nson ${son.actif?Math.round(son.ecart()*1000)+' ms':'coupé'}, ${innerWidth}×${innerHeight} @${devicePixelRatio}`;t0=t;n=pire=vus=0}requestAnimationFrame(r)})(0);
   }
 }
 
