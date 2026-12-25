@@ -68,7 +68,7 @@ a.book:hover,a.book:focus-visible{transform:translateY(-22px) rotate(-1.5deg);bo
 .tip{position:absolute;bottom:calc(100% + 14px);left:0;transform:translateY(8px);background:var(--ink);color:var(--bg);font:600 13px Inter,sans-serif;padding:6px 10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 a.book:hover .tip,a.book:focus-visible .tip{opacity:1;transform:none}
 .hint{color:var(--mute);font-size:14px;margin:14px 0 0}
-@media(max-width:640px){.shelf{min-height:320px;padding-top:50px}.book{--w:62px!important;height:calc(var(--h)*.72)}.tip{display:none}}
+@media(max-width:640px){.shelf{min-height:320px;padding-top:50px}.book{--w:62px!important;height:calc(var(--h)*.72)}.book .ti{font-size:19px}.tip{display:none}}
 </style>
 <section class="top">
   <div class="wrap">
@@ -112,7 +112,7 @@ footer{border-top:2px solid var(--ink);padding:22px 0;color:var(--mute);font-siz
 const BOOKS=[
  {t:'Portfolio',d:'Mon parcours : expériences, compétences, certification LVMH et CV.',href:'portfolio/',c:'#2340ff',tx:'#ffffff',w:118,h:360,ico:'id'},
  {t:'Atelier 101',d:'Atelier interactif de génie industriel : une ligne de production animée à régler et onze outils de cours avec calculs détaillés.',href:'atelier-production/',c:'#0c0e14',tx:'#ffffff',w:104,h:330,ico:'gear'},
- {t:'Zéro Invendu',d:'Projet en cours : aider les commerces de quartier à Grenoble à prévoir leurs ventes pour réduire les invendus.',href:'zero-invendu/',c:'#c9d3ff',tx:'#0c0e14',w:110,h:345,ico:'pain'},
+ {t:'Zéro Invendu',d:'Projet en cours : aider les commerces de quartier à Grenoble à prévoir leurs ventes pour réduire les invendus.',href:'zero-invendu/',c:'#c9d3ff',tx:'#0c0e14',w:98,h:315,ico:'pain'},
  {t:'Bientôt',d:'Prochain projet en préparation.',href:'',w:92,h:300},
  {t:'Bientôt',d:'',href:'',w:86,h:270}
 ];
