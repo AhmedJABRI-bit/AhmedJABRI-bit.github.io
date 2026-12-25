@@ -10,3 +10,5 @@ python3 emballer.py /tmp/film/d /tmp/film/m /tmp/etats.json ../film
 ```
 
 Il faut Node avec Playwright, et Python avec Pillow. Vider d'abord le dossier d'images : celles qui existent ne sont pas refaites. Après une nouvelle version, augmenter `VERSION` dans `../index.html`.
+
+Musique : composition originale, produite par `python3 musique.py ../son` (numpy, scipy, ffmpeg).
