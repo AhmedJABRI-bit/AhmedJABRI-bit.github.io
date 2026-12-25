@@ -25,54 +25,52 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 .tools a:hover,.tools button:hover{background:var(--ink);color:var(--bg)}
 .tools svg{width:20px;height:20px}.sun{display:none}:root.dk .sun{display:block}:root.dk .moon{display:none}
 .haut{position:sticky;top:0;z-index:20;background:var(--bg)}
-/* La scène : collée à l'écran pendant que le défilement fait avancer l'heure */
-.film{height:950vh;position:relative}
-.scene{position:sticky;top:64px;height:calc(100vh - 64px);height:calc(100svh - 64px);overflow:hidden;background:linear-gradient(#2b3f8c,#8b7fb8 45%,#ffb27a 78%,#5d626e 78%);color:#fff}
-.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s}
-.prete canvas{opacity:1}
-.titre,.carte{position:absolute;opacity:0;visibility:hidden;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .35s;transform:translateY(24px)}
-.titre.vu,.carte.vu{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.titre{inset:0;padding:clamp(24px,5vh,56px) max(clamp(16px,4vw,48px),calc((100vw - 1180px)/2 + 48px)) 28px;display:flex;flex-direction:column;text-shadow:0 1px 3px rgba(20,27,61,.5),0 2px 22px rgba(20,27,61,.7)}
-.titre p{margin:0;font-weight:600}
-h1{font-size:clamp(64px,min(15vw,30vh),220px);font-stretch:62%;font-weight:900;line-height:.88;margin:clamp(12px,2.6vw,34px) 0 16px}
-.titre .sous{font-size:clamp(18px,2vw,23px);font-weight:500;max-width:440px;line-height:1.4}
-.titre .bas{margin-top:auto}
+/* Le film : collé à l'écran, le défilement choisit l'image à montrer */
+.film{height:1150vh;position:relative}
+.scene{position:sticky;top:64px;height:calc(100vh - 64px);height:calc(100svh - 64px);overflow:hidden;color:#fff}
+.cadre{position:absolute;inset:0;overflow:hidden;background:#1a1626;transform-origin:50% 46%;will-change:transform}
+.cadre img,.cadre canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.voile{position:absolute;inset:auto 0 0;height:48%;background:linear-gradient(transparent,rgba(6,7,16,.16) 26%,rgba(6,7,16,.66) 58%,rgba(6,7,16,.86));opacity:0}
+.titre,.mot{position:absolute;left:0;right:0;padding:0 clamp(18px,5vw,64px);text-align:center;opacity:0;visibility:hidden;will-change:opacity,transform}
+.titre h1,.mot h2{font-stretch:100%;font-weight:750;text-transform:none;letter-spacing:-.035em;line-height:1.02;text-wrap:balance;margin:0}
+.titre{top:0;bottom:0;opacity:1;visibility:visible;display:flex;flex-direction:column;align-items:center;padding-top:clamp(28px,7vh,76px);text-shadow:0 2px 34px rgba(60,20,60,.45)}
+.titre h1{font-size:clamp(56px,min(12.5vw,24vh),190px)}
+.titre p{margin:auto 0 0;font-size:clamp(19px,2.1vw,27px);font-weight:600;letter-spacing:-.01em}
+.titre .bas{margin:16px 0 30px;font-size:15px;font-weight:600;background:rgba(12,14,20,.72);padding:9px 18px;border-radius:99px;text-shadow:none}
 .titre .bas span{display:inline-block;animation:bas 1.6s ease-in-out infinite}
-@keyframes bas{50%{transform:translateY(7px)}}
-.carte{left:max(clamp(16px,4vw,48px),calc((100vw - 1180px)/2 + 48px));bottom:20px;width:min(820px,calc(100% - 32px));background:var(--bg);color:var(--ink);border:2px solid var(--ink);padding:14px 22px 16px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:28px;align-items:center}
-.carte .et{grid-column:1;align-self:end}.carte h2{grid-column:1;align-self:start}.carte p{grid-column:2;grid-row:1/3}
-.carte:not(:has(p)){display:block;width:max-content;max-width:calc(100% - 32px)}
-.carte h2{font-size:clamp(28px,3vw,38px);margin:4px 0 0}
-.carte p{margin:0;font-size:16px;line-height:1.5}
-.carte .et{font-weight:600;font-size:14px;color:var(--blue)}
-.carte.bleu{background:#2340ff;border-color:#2340ff;color:#fff}.carte.bleu .et{color:#fff}
-.hud{position:absolute;z-index:2;top:20px;right:max(clamp(16px,4vw,48px),calc((100vw - 1180px)/2 + 48px));display:flex;gap:8px;opacity:0;transition:opacity .4s}
+@keyframes bas{50%{transform:translateY(5px)}}
+.mot{bottom:clamp(26px,6vh,58px)}
+.mot h2{font-size:clamp(36px,min(5.4vw,9.6vh),84px)}
+.mot p{margin:12px auto 0;font-size:clamp(18px,1.75vw,24px);font-weight:500;line-height:1.35;letter-spacing:-.01em;max-width:32em;color:#e8eaf4;text-wrap:balance}
+.hud{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(12,14,20,.78);border-radius:99px;padding:8px 18px;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .4s}
 .hud.vu{opacity:1}
-.hud div{background:#0c0e14;color:#fff;padding:8px 14px 9px}
-.hud span{display:block;font-size:12px;line-height:1.3;color:#b9c2d8}
-.hud b{font:800 30px/1 Archivo,sans-serif;font-stretch:70%;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hud i{font-style:normal}
-#compteur{transition:background .3s}#compteur.plein{background:#c2321f}#compteur.plein span{color:#fff}
-.passer{position:absolute;right:max(clamp(16px,4vw,48px),calc((100vw - 1180px)/2 + 48px));bottom:20px;color:#fff;background:#0c0e14;font-weight:600;font-size:14px;padding:9px 14px;text-decoration:none}
-.passer:hover{background:var(--blue)}
-@media(max-width:760px){.titre .bas{margin-bottom:44px}.carte{display:block;bottom:60px;padding:12px 16px 14px}.carte p{margin-top:8px;font-size:15px}.hud{top:12px}.hud b{font-size:23px}.hud div{padding:6px 11px 7px}.passer{bottom:12px}}
-@media(max-height:560px){.carte p{font-size:14px}.carte{padding:8px 16px 10px;bottom:10px}h1{font-size:18vh}}
-/* Sans 3D : une simple page qui se lit de haut en bas */
-.sans3d .film{height:auto}.sans3d .scene{position:static;height:auto;padding:0 0 40px;background:linear-gradient(#2b3f8c,#8b7fb8 30%,#ffb27a)}
-.sans3d .titre,.sans3d .carte{position:static;opacity:1;visibility:visible;transform:none}.sans3d .carte{margin:16px auto}.sans3d .hud,.sans3d canvas,.sans3d .passer,.sans3d .bas{display:none}
+.hud i{font-style:normal}.hud #compteur{color:#c3c9da;transition:color .3s}.hud #compteur.plein{color:#ffa27d}
+.passer{position:absolute;right:18px;top:18px;color:#fff;background:rgba(12,14,20,.78);border-radius:99px;font-weight:600;font-size:14px;padding:9px 16px;text-decoration:none}
+.passer:hover{background:#2340ff}
+@media(max-width:760px){.passer{top:auto;bottom:14px;right:50%;transform:translateX(50%);font-size:13px;padding:7px 14px}.mot{bottom:76px}.titre .bas{margin-bottom:62px}.hud{font-size:15px}.titre{padding-top:9vh}}
+/* Sans film (vieux navigateur, erreur) : une page qui se lit de haut en bas */
+.sansfilm .film{height:auto}.sansfilm .scene{position:static;height:auto;background:#17142a;padding:0 0 60px}
+.sansfilm .cadre{position:relative;height:56vw;max-height:80vh}.sansfilm canvas,.sansfilm .hud,.sansfilm .passer,.sansfilm .bas,.sansfilm .voile{display:none}
+.sansfilm .titre,.sansfilm .mot{position:static;opacity:1!important;visibility:visible!important;transform:none!important;padding-top:56px}
+/* La suite */
 #suite{scroll-margin-top:64px}
-section{padding-top:80px}
-h2{font-size:clamp(36px,5vw,60px);margin-bottom:20px}
-section>p{max-width:680px;margin:0 0 14px}
+section{padding-top:110px}
+#suite h2{font-stretch:100%;font-weight:750;text-transform:none;letter-spacing:-.03em;font-size:clamp(36px,5vw,64px);line-height:1.04;margin-bottom:26px;text-wrap:balance}
+section>p{max-width:680px;margin:0 0 14px;font-size:19px}
 .note{color:var(--mute)}
+.cases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.cases li{background:var(--soft);border-radius:28px;padding:30px 30px 34px}
+.cases h3{font-stretch:100%;font-weight:750;text-transform:none;letter-spacing:-.025em;font-size:30px;margin-bottom:10px}
+.cases p{margin:0;font-size:18px;max-width:34em}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.btn{display:inline-block;margin-top:10px;padding:12px 22px;font-weight:600;text-decoration:none;background:var(--ink);color:var(--bg);border:2px solid var(--ink)}
-.btn:hover{background:var(--blue);border-color:var(--blue)}
+.btn{display:inline-block;margin-top:14px;padding:14px 26px;font-weight:600;text-decoration:none;background:#2340ff;color:#fff;border-radius:99px}
+.btn:hover{background:var(--ink);color:var(--bg)}
 footer{border-top:2px solid var(--ink);margin-top:96px;padding:22px 0;color:var(--mute);font-size:14px}
 </style>
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<noscript><style>.film,.scene{height:auto}.scene{position:static;padding-bottom:40px}.titre,.carte{position:static;opacity:1;visibility:visible;transform:none}.carte{margin:16px auto}.hud,.scene canvas,.passer,.bas{display:none}</style></noscript>
+<link rel="preload" as="image" href="film/affiche.webp" media="(min-aspect-ratio:1/1)" fetchpriority="high"><link rel="preload" as="image" href="film/affiche-m.webp" media="(max-aspect-ratio:1/1)" fetchpriority="high">
+<noscript><style>.film,.scene{height:auto}.scene{position:static;background:#17142a;padding-bottom:60px}.cadre{position:relative;height:56vw}.titre,.mot{position:static;opacity:1;visibility:visible;padding-top:56px}.hud,.passer,.bas,.voile,.cadre canvas{display:none}</style></noscript>
 </head>
 <body>
 <div class="haut"><div class="wrap">
@@ -87,28 +85,37 @@ footer{border-top:2px solid var(--ink);margin-top:96px;padding:22px 0;color:var(
 <main>
 <div class="film" id="film">
   <div class="scene" id="scene">
-    <canvas id="toile" aria-hidden="true"></canvas>
-    <div class="hud" aria-hidden="true"><div><span>Il est</span><b id="heure">06:24</b></div><div id="compteur"><span>Sur le trottoir</span><b><i id="nb">0</i> invendus</b></div></div>
-    <div class="titre" data-de="-1" data-a=".72">
-      <p>Projet en cours · Grenoble</p>
-      <h1>Zéro Invendu</h1>
-      <p class="sous">Une journée sur le boulevard, du lever du soleil à la fermeture.</p>
-      <p class="bas">Faites défiler pour avancer l'heure <span>↓</span></p>
+    <div class="cadre" id="cadre">
+      <picture><source srcset="film/affiche-m.webp" media="(max-aspect-ratio:1/1)"><img src="film/affiche.webp" alt="Un boulevard au lever du soleil, bordé de boulangeries, avec les montagnes au fond"></picture>
+      <canvas id="toile" aria-hidden="true"></canvas>
+      <div class="voile" id="voile"></div>
     </div>
-    <div class="carte" data-de="1.25" data-a="2.4"><span class="et">Le matin</span><h2>La vitrine est pleine</h2><p>Combien produire aujourd'hui ? Il a fallu décider la veille au soir, sans savoir combien de clients allaient venir.</p></div>
-    <div class="carte" data-de="2.5" data-a="3.65"><span class="et">L'après-midi</span><h2>Trop ou pas assez</h2><p>Pas assez, et des clients repartent les mains vides. Trop, et le pain reste sur l'étagère. Les épiceries et les restaurants ont le même problème avec le frais.</p></div>
-    <div class="carte" data-de="3.8" data-a="5.45"><span class="et">Le soir</span><h2>Tout sort sur le trottoir</h2><p>Le pain d'aujourd'hui ne se revendra pas demain. Alors chacun sort ses invendus, et on les jette.</p></div>
-    <div class="carte" data-de="5.55" data-a="6.12"><span class="et">La nuit</span><h2>Et demain, on recommence</h2></div>
-    <div class="carte bleu" data-de="6.2" data-a="7.05"><span class="et">◀◀ Retour au matin</span><h2>Et si on rembobinait ?</h2><p>Même boulevard, même journée. Mais cette fois, avec une prévision.</p></div>
-    <div class="carte" data-de="7.15" data-a="7.7"><span class="et">Étape 1</span><h2>Relever</h2><p>Le commerce note ses ventes et ses invendus pendant deux à trois semaines, ou transmet l'export de sa caisse.</p></div>
-    <div class="carte" data-de="7.76" data-a="8.5"><span class="et">Étape 2</span><h2>Croiser</h2><p>J'ajoute ce qui fait varier la demande : le jour de la semaine, la météo, les jours fériés et les vacances scolaires.</p></div>
-    <div class="carte" data-de="8.56" data-a="9.25"><span class="et">Étape 3</span><h2>Conseiller</h2><p>Un tableur simple, construit avec l'aide de l'IA, propose chaque soir une quantité pour le lendemain, produit par produit.</p></div>
-    <div class="carte" data-de="9.4" data-a="99"><span class="et">Étape 4</span><h2>Mesurer</h2><p>Je compare les invendus avant et après, en kilos et en euros. Le but : un trottoir presque vide le soir.</p></div>
-    <a class="passer" id="passer" href="#suite">Passer l'animation</a>
+    <div class="hud" aria-hidden="true"><span id="heure">06:20</span><span id="compteur"><i id="nb">0</i> invendus dehors</span></div>
+    <div class="titre" data-de="-1" data-a=".8"><h1>Zéro Invendu</h1><p>Une journée sur le boulevard.</p><p class="bas">Faites défiler <span>↓</span></p></div>
+    <div class="mot" data-de="1.3" data-a="2.42"><h2>Le matin, la vitrine est pleine.</h2><p>Combien produire ? Il a fallu le deviner la veille.</p></div>
+    <div class="mot" data-de="2.56" data-a="3.36"><h2>Trop, ou pas assez.</h2><p>Le pain reste sur l'étagère, ou des clients repartent les mains vides.</p></div>
+    <div class="mot" data-de="3.95" data-a="5.36"><h2>Le soir, tout sort sur le trottoir.</h2><p>Ce qui n'est pas vendu ne se revendra pas demain.</p></div>
+    <div class="mot" data-de="5.5" data-a="6.06"><h2>Et demain, on recommence.</h2></div>
+    <div class="mot" data-de="6.2" data-a="6.98"><h2>Et si on rembobinait ?</h2><p>Même boulevard, même journée. Cette fois, avec une prévision.</p></div>
+    <div class="mot" data-de="7.14" data-a="7.7"><h2>Relever.</h2><p>Les ventes et les invendus de chaque jour.</p></div>
+    <div class="mot" data-de="7.76" data-a="8.5"><h2>Croiser.</h2><p>Le jour, la météo, les jours fériés, les vacances.</p></div>
+    <div class="mot" data-de="8.56" data-a="9.26"><h2>Conseiller.</h2><p>Chaque soir, une quantité pour le lendemain.</p></div>
+    <div class="mot" data-de="9.42" data-a="10.02"><h2>Mesurer.</h2><p>Les invendus avant et après.</p></div>
+    <div class="mot" data-de="10.12" data-a="99"><h2>Le but : un trottoir presque vide.</h2></div>
+    <a class="passer" id="passer" href="#suite">Passer</a>
   </div>
 </div>
 
 <div class="wrap" id="suite">
+  <section>
+    <h2>Quatre étapes, un tableur simple.</h2>
+    <ol class="cases">
+      <li><h3>Relever</h3><p>Le commerce note ses ventes et ses invendus pendant deux à trois semaines, ou transmet l'export de sa caisse.</p></li>
+      <li><h3>Croiser</h3><p>J'ajoute ce qui fait varier la demande : jour de la semaine, météo, jours fériés et vacances scolaires.</p></li>
+      <li><h3>Conseiller</h3><p>Un tableur, construit avec l'aide de l'IA, propose chaque soir une quantité pour le lendemain, produit par produit.</p></li>
+      <li><h3>Mesurer</h3><p>Je compare les invendus avant et après, en kilos et en euros.</p></li>
+    </ol>
+  </section>
   <section>
     <h2>Où j'en suis</h2>
     <p>Le projet démarre. Je contacte des commerces de mon quartier pour trouver le premier partenaire, avec un pilote prévu en janvier 2027.</p>
@@ -136,41 +143,64 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 }
 </script>
 <script type="module">
-/* Le défilement devient un moment de l'histoire (voir scene.js) */
-const $=id=>document.getElementById(id),film=$('film'),scene=$('scene'),hud=document.querySelector('.hud');
-const textes=[...document.querySelectorAll('[data-de]')].map(el=>({el,de:+el.dataset.de,a:+el.dataset.a}));
-const doux=matchMedia('(prefers-reduced-motion: reduce)').matches;
-textes[0].el.classList.add('vu');
+/* Film piloté par le défilement. Les images sont calculées à l'avance (voir atelier/), rangées en paquets
+   du plus grossier au plus fin : on peut défiler dès le premier paquet, les suivants ajoutent des images. */
+const VERSION=1; /* à augmenter quand les images du film changent */
+const $=id=>document.getElementById(id),film=$('film'),scene=$('scene'),cadre=$('cadre'),toile=$('toile'),hud=document.querySelector('.hud');
+const doux=matchMedia('(prefers-reduced-motion: reduce)').matches,borne=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const textes=[...document.querySelectorAll('[data-de]')].map(el=>({el,de:+el.dataset.de,a:+el.dataset.a,o:-1}));
 try{
-  const {creerScene,FIN}=await import('./scene.js?v=2');
-  const S=creerScene($('toile'),{reduit:doux});
-  const cible=()=>{const r=film.getBoundingClientRect(),d=r.height-scene.offsetHeight;return Math.min(1,Math.max(0,(64-r.top)/d))*FIN};
-  let b=cible(),avant=performance.now(),t=0,visible=true,sale=true,dernier='',durees=[];
-  const taille=()=>{S.taille(scene.clientWidth,scene.clientHeight);sale=true};
-  new ResizeObserver(taille).observe(scene);taille();
-  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){S.souris.x=e.clientX/innerWidth*2-1;S.souris.y=e.clientY/innerHeight*2-1}},{passive:true});
-  const affiche=(E,b)=>{
-    const m=Math.floor(E.h*60/5)*5,h=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),cle=h+E.invendus;
-    if(cle!==dernier){dernier=cle;$('heure').textContent=h;$('nb').textContent=E.invendus;$('compteur').classList.toggle('plein',E.invendus>40)}
-    hud.classList.toggle('vu',b>.95);
-    for(const x of textes)x.el.classList.toggle('vu',b>=x.de&&b<x.a);
-  };
-  let boucle=0,pret=false;
-  const image=n=>{
-    boucle=0;if(!visible||document.hidden)return;
-    const brut=n-avant,dt=Math.min(.1,brut/1000),but=cible();avant=n;t+=dt;
-    b=doux?but:b+(but-b)*(1-Math.exp(-dt*9));if(Math.abs(but-b)<.0004)b=but;
-    if(!doux||sale||b!==image.b){sale=false;image.b=b;affiche(S.rendu(b,t,dt),b)}
-    /* image trop lente (médiane sur 12 images) : on calcule moins de pixels, sans toucher à l'histoire */
-    durees.push(brut);if(durees.length===12){const m=durees.sort((x,y)=>x-y)[6];durees=[];if(m>21&&m<400)S.allege(m>40?2:1)}
-    boucle=requestAnimationFrame(image);
-  };
-  const relance=()=>{if(pret&&!boucle){avant=performance.now();durees=[];boucle=requestAnimationFrame(image)}};
-  new IntersectionObserver(e=>{visible=e[0].isIntersecting;relance()}).observe(film);
-  document.addEventListener('visibilitychange',relance);
-  $('toile').addEventListener('webglcontextlost',()=>document.documentElement.classList.add('sans3d'));
-  await S.chauffe();pret=true;sale=true;relance();scene.classList.add('prete');
-}catch(e){console.warn('Animation 3D indisponible',e);document.documentElement.classList.add('sans3d')}
+  const infos=await(await fetch('film/film.json?v='+VERSION)).json(),{fin:FIN,etats}=infos;
+  const V=infos[innerWidth<innerHeight?'m':'d'],N=V.n,g=toile.getContext('2d',{alpha:false}),SORTIE=.55;
+  const blobs=new Array(N),pretes=new Map(),encours=new Set(),marge=V.w<1000?7:11;
+  let b=0,avant=0,boucle=0,montree=-1,sens=1,dernier='',cw=0,ch=0;
+
+  /* — chargement — */
+  const eco=navigator.connection?.saveData;
+  (async()=>{for(const p of eco?V.paquets.slice(0,2):V.paquets){
+    const r=(await fetch('film/'+p.f+'?v='+VERSION)).body.getReader();let bouts=[],taille=0,k=0;
+    for(;;){const{done,value}=await r.read();if(value){bouts.push(value);taille+=value.length}
+      if(k<p.i.length&&taille>=p.t[k]){let tout=new Uint8Array(taille),o=0;for(const x of bouts){tout.set(x,o);o+=x.length}
+        o=0;while(k<p.i.length&&taille-o>=p.t[k]){blobs[p.i[k]]=new Blob([tout.subarray(o,o+p.t[k])],{type:'image/webp'});o+=p.t[k];k++}
+        bouts=[tout.slice(o)];taille-=o;relance()}
+      if(done)break}}})().catch(e=>console.warn('Film incomplet',e));
+
+  /* — décodage : seulement les images voisines, hors du fil principal — */
+  const proche=i=>{for(let d=0;d<N;d++){if(blobs[i+sens*d])return i+sens*d;if(blobs[i-sens*d])return i-sens*d}return-1};
+  function prepare(i){
+    for(const[k,im]of pretes)if(Math.abs(k-i)>marge+3&&k!==montree){im.close();pretes.delete(k)}
+    const veut=[proche(i)];for(let d=1;d<=marge;d++){veut.push(i+sens*d);if(d<=3)veut.push(i-sens*d)}
+    for(const k of veut){if(encours.size>=4)break;if(k<0||k>=N||!blobs[k]||pretes.has(k)||encours.has(k))continue;
+      encours.add(k);createImageBitmap(blobs[k]).then(im=>{encours.delete(k);pretes.set(k,im);relance()},()=>{encours.delete(k);blobs[k]=undefined})}
+  }
+  function dessine(i){
+    let m=-1;for(const k of pretes.keys())if(m<0||Math.abs(k-i)<Math.abs(m-i))m=k;
+    if(m<0||m===montree)return;montree=m;
+    g.drawImage(pretes.get(m),(V.w-cw)/2,(V.h-ch)*.55,cw,ch,0,0,cw,ch);
+  }
+  function taille(){const w=scene.clientWidth,h=scene.clientHeight,e=Math.max(w/V.w,h/V.h);cw=Math.round(w/e);ch=Math.round(h/e);if(toile.width!==cw||toile.height!==ch){toile.width=cw;toile.height=ch;montree=-1}relance()}
+
+  /* — textes, horloge, cadre — */
+  function habille(b,i){
+    for(const x of textes){const e=.13,o=borne(Math.min(x.de<0?1:(b-x.de)/e,(x.a-b)/e));if(o===x.o)continue;x.o=o;
+      const s=x.el.style;s.opacity=o;s.visibility=o?'visible':'hidden';s.transform=doux?'none':`translate3d(0,${((b<(x.de+Math.min(x.a,FIN))/2?1:-1)*(1-o)*34).toFixed(1)}px,0)`}
+    const[mn,inv]=etats[Math.round(borne(b/FIN)*(etats.length-1))],h=String(Math.floor(mn/60)).padStart(2,'0')+':'+String(mn%60).padStart(2,'0'),cle=h+inv;
+    if(cle!==dernier){dernier=cle;$('heure').textContent=h;$('nb').textContent=inv;$('compteur').classList.toggle('plein',inv>40)}
+    hud.classList.toggle('vu',b>1&&b<FIN+.1);$('passer').style.visibility=b>FIN?'hidden':'visible';$('voile').style.opacity=borne((b-.95)/.3);
+    const f=doux?0:borne((b-FIN)/SORTIE);cadre.style.transform=f?`scale(${(1-.1*f).toFixed(4)})`:'none';cadre.style.borderRadius=f?`${(44*f).toFixed(1)}px`:'0';
+  }
+  const cible=()=>{const r=film.getBoundingClientRect(),d=r.height-scene.offsetHeight;return borne((64-r.top)/d)*(FIN+SORTIE)};
+  function image(t){
+    boucle=0;const dt=Math.min(.05,(t-avant)/1000)||.016,but=cible(),ecart=but-b;avant=t;
+    if(Math.abs(ecart)>.0005)sens=ecart>0?1:-1;
+    b=doux||Math.abs(ecart)<.002?but:b+ecart*(1-Math.exp(-dt*10));
+    const i=Math.round(borne(b/FIN)*(N-1));prepare(i);dessine(i);habille(b,i);
+    if(b!==but)relance();
+  }
+  function relance(){if(!boucle)boucle=requestAnimationFrame(image)}
+  b=cible();new ResizeObserver(taille).observe(scene);taille();addEventListener('scroll',relance,{passive:true});
+  window.__film={get montree(){return montree},get voulue(){return Math.round(borne(b/FIN)*(N-1))},get charge(){return blobs.filter(Boolean).length}};
+}catch(e){console.warn('Film indisponible',e);document.documentElement.classList.add('sansfilm')}
 </script>
 </body>
 </html>
