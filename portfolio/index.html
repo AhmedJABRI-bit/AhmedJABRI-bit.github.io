@@ -466,7 +466,7 @@ function observe(){document.querySelectorAll('.rv:not(.in)').forEach(el=>io.obse
 
 /* Projets : la section se fige, les étiquettes glissent, puis la page reprend (ordinateur et téléphone) */
 const sec=$('projets'),pin=$('pin'),rail=$('rail');
-let hsOn=false,hsDist=0;
+let hsOn=false,hsDist=0,arrets=[];
 const deborde=()=>[...rail.children].some(l=>l.scrollHeight>l.clientHeight+1);
 function setupHS(){
   rail.style.transform='';sec.style.height='';sec.classList.remove('sanslead','sanspied');
@@ -479,6 +479,9 @@ function setupHS(){
   if(deborde()){hsOn=false;sec.classList.remove('hs','sanslead','sanspied');return}
   hsDist=Math.max(0,rail.lastElementChild.getBoundingClientRect().right-rail.getBoundingClientRect().left-rail.clientWidth);
   sec.style.height=(pin.offsetHeight+hsDist)+'px';
+  /* arrêts : défilement qui place chaque étiquette au centre */
+  const R=rail.getBoundingClientRect(),m=R.left+rail.clientWidth/2;
+  arrets=[...new Set([...rail.children].map(l=>{const q=l.getBoundingClientRect();return Math.round(Math.min(hsDist,Math.max(0,(q.left+q.right)/2-m)))}))];
 }
 /* au clavier : amener à l'écran l'étiquette qui reçoit le focus */
 rail.addEventListener('focusin',e=>{
@@ -486,6 +489,32 @@ rail.addEventListener('focusin',e=>{
   pin.scrollLeft=0;const l=e.target.closest('.label'),x=l.getBoundingClientRect().left-rail.getBoundingClientRect().left;
   scrollTo({top:sec.offsetTop+Math.min(hsDist,x)});
 });
+
+/* Au repos (doigt levé, élan fini), l'étiquette se centre toute seule. Doigt et molette seulement :
+   le clavier, la barre de défilement et les liens du menu gardent leur position exacte. */
+let doigt=false,geste=false,depart=0,derniere=0,seuil=.3,repos=0,glisse=0; /* derniere : position avant le geste, car « wheel » peut arriver page déjà déplacée */
+const stopGlisse=()=>{cancelAnimationFrame(glisse);glisse=0};
+function centre(){
+  if(!geste||doigt||!hsOn||!hsDist||(window.visualViewport&&visualViewport.scale>1.01))return;
+  geste=false;
+  const haut=sec.offsetTop,y=scrollY-haut,d=depart-haut;
+  if(y<=0||y>=hsDist)return; /* on entre dans la section ou on en sort : la page reste libre */
+  let i=0;while(i<arrets.length-2&&arrets[i+1]<=y)i++;
+  const a=arrets[i],b=arrets[i+1],f=(y-a)/(b-a);
+  /* petit geste : on suit sa direction ; long élan : l'étiquette la plus proche */
+  const court=d>=a-2&&d<=b+2,but=haut+(court&&y!==d?(y>d?(f>seuil?b:a):(f<1-seuil?a:b)):(f<.5?a:b));
+  const de=scrollY,ecart=but-de,duree=Math.min(520,260+Math.abs(ecart)*.9);let t0=0;
+  if(Math.abs(ecart)<1)return;
+  const pas=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/duree);scrollTo({top:de+ecart*(1-(1-k)**3),behavior:'instant'});glisse=k<1?requestAnimationFrame(pas):0};
+  glisse=requestAnimationFrame(pas);
+}
+const attend=()=>{clearTimeout(repos);if(geste&&!doigt)repos=setTimeout(centre,130)};
+const debut=()=>{stopGlisse();if(!geste){geste=true;depart=derniere}};
+addEventListener('touchstart',()=>{doigt=true;clearTimeout(repos);geste=false;seuil=.3;debut()},{passive:true});
+for(const n of ['touchend','touchcancel'])addEventListener(n,e=>{doigt=e.touches.length>0;attend()},{passive:true});
+addEventListener('wheel',e=>{if(!e.ctrlKey){seuil=.12;debut();attend()}},{passive:true});
+addEventListener('scroll',()=>{derniere=scrollY;if(!glisse)attend()},{passive:true});
+for(const n of ['keydown','mousedown'])addEventListener(n,()=>{stopGlisse();geste=false;clearTimeout(repos)});
 
 /* La route */
 const svg=$('route'),bgp=$('bgp'),fgp=$('fgp'),dots=$('dots'),pkg=$('pkg');
@@ -547,7 +576,7 @@ function glide(){
   if(curL!==tgtL||Math.abs(tilt)>.05)ease=requestAnimationFrame(glide);
 }
 const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}};
-function layout(){const y=scrollY;setupHS();if(scrollY!==y)scrollTo({top:y,behavior:'instant'});build();frame()}
+function layout(){stopGlisse();const y=scrollY;setupHS();if(scrollY!==y)scrollTo({top:y,behavior:'instant'});build();frame()}
 addEventListener('scroll',req,{passive:true});
 let rt;let largeur=innerWidth;const tactile=matchMedia('(pointer: coarse)').matches;
 addEventListener('resize',()=>{
