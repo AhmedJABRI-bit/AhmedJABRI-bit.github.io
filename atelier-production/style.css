@@ -96,3 +96,4 @@ details[open] summary{background:#fff;color:#0b4650}
 @media(min-width:960px) and (min-height:760px){.fixe #form{position:sticky;top:68px;align-self:start}}
 .moyen .saisie{min-width:440px}
 .bl small{grid-column:2/-1;font-size:15px;color:var(--mute);margin-top:-6px}
+.retour{flex:none;display:flex;align-items:center;white-space:pre;min-height:44px;padding:0 14px;border-radius:6px;background:#fff;color:#0b4650;font-weight:700;text-decoration:none}.retour:hover{background:var(--jaune);color:#10262c}/* Téléphone : le menu Outils contient déjà tous les onglets */@media(max-width:640px){.tete nav{display:none}.tete{gap:6px}.retour,.tete summary{padding:0 10px}}@media(max-width:380px){.retour,.tete summary,.signe{padding:0 7px}.signe{margin-right:8px}.retour span{display:none}}
