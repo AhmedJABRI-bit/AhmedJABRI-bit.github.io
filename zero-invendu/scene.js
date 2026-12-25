@@ -1,7 +1,7 @@
 /* Zéro Invendu : un boulevard en 3D dont l'heure dépend du défilement.
    « b » (beat) est la position dans l'histoire, de 0 (aube) à FIN. Tout ce qui raconte
    l'histoire est calculé à partir de b : on peut donc avancer et reculer librement. */
-import * as T from './three.min.js';
+import * as T from './three.min.js?v=2';
 
 export const FIN = 10.6;
 const { sin, cos, PI, min, max, abs, floor, round } = Math;
@@ -87,8 +87,13 @@ const G = {
   sph: new T.IcosahedronGeometry(1,2),
   ico: new T.IcosahedronGeometry(1,1),
   plan: new T.PlaneGeometry(1,1).toNonIndexed(),
-  cap: new T.CapsuleGeometry(.5,1.6,3,8).toNonIndexed(),
-  arc: new T.TorusGeometry(.6,.3,6,8,PI*1.15).toNonIndexed()
+  cap: new T.CapsuleGeometry(.5,1.6,2,6).toNonIndexed(),
+  arc: new T.TorusGeometry(.6,.3,6,8,PI*1.15).toNonIndexed(),
+  oct: new T.IcosahedronGeometry(1,0),
+  grille: new T.PlaneGeometry(1,1,8,5).toNonIndexed(),
+  profil: (() => { const p = [], n = []; const q = (a,b,c,d,N) => { for (const v of [a,b,c,a,c,d]) { p.push(...v); n.push(...N); } }, h = .5; /* boîte réduite à sa face avant et ses deux côtés */
+    q([-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h],[0,0,1]); q([h,-h,h],[h,-h,-h],[h,h,-h],[h,h,h],[1,0,0]); q([-h,-h,-h],[-h,-h,h],[-h,h,h],[-h,h,-h],[-1,0,0]);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p,3)); g.setAttribute('normal', new T.Float32BufferAttribute(n,3)); return g; })()
 };
 class Lot {
   constructor() { this.p = []; this.n = []; this.c = []; }
@@ -105,12 +110,17 @@ class Lot {
     return this;
   }
   box(x,y,z,sx,sy,sz,col,o={}) { return this.add(G.box,x,y,z,sx,sy,sz,col,o.rx,o.ry,o.rz,o.base,o.v); }
-  geo() {
+  pro(x,y,z,sx,sy,sz,col,base) { return this.add(G.profil,x,y,z,sx,sy,sz,col,0,0,0,base); }
+  /* lueur : lumière du soir reçue par chaque sommet (vitrines, réverbères), calculée une fois pour toutes */
+  geo(lueur) {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(this.p,3));
     g.setAttribute('normal', new T.Float32BufferAttribute(this.n,3));
     g.setAttribute('color', new T.Float32BufferAttribute(this.c,3));
-    return g;
+    const n = this.p.length/3, l = new Float32Array(n*2);
+    if (Array.isArray(lueur)) for (let i = 0; i < n; i++) { l[i*2] = lueur[0]; l[i*2+1] = lueur[1]; }
+    else if (lueur) for (let i = 0; i < n; i++) lueur(this.p, this.n, i*3, l, i*2);
+    g.setAttribute('lueur', new T.BufferAttribute(l,2)); return g;
   }
 }
 
@@ -119,17 +129,24 @@ const LARG = 6.4, TROTTOIR = 5, AXE = 11;         // façades à z=0, trottoir j
 const sx = i => (i - 2) * LARG;                    // centre de la boutique i
 
 export function creerScene(canvas, { reduit = false } = {}) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  /* Sans carte graphique, le navigateur dessine tout avec le processeur : on vise tout de suite plus léger. */
+  const logiciel = (() => { try { const g = document.createElement('canvas').getContext('webgl'), i = g.getExtension('WEBGL_debug_renderer_info'), n = i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : ''; g.getExtension('WEBGL_lose_context')?.loseContext(); return /swiftshader|llvmpipe|software|basic render/i.test(n); } catch { return false; } })();
+  const renderer = new T.WebGLRenderer({ canvas, antialias: !logiciel, powerPreference: 'high-performance' });
   const mobile = matchMedia('(max-width:760px)').matches || matchMedia('(pointer:coarse)').matches;
   renderer.toneMapping = T.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; /* recalculées seulement quand le soleil a bougé */
   const scene = new T.Scene();
   scene.fog = new T.Fog('#ffffff', 45, 330);
   const cam = new T.PerspectiveCamera(40, 1, .3, 900);
 
-  const mat = new T.MeshLambertMaterial({ vertexColors: true });
-  const fixe = new Lot(), etage = [new Lot(), new Lot(), new Lot()], enFace = new Lot(), enFaceVitres = new Lot();
+  const mat = new T.MeshLambertMaterial({ vertexColors: true }), uSoir = { value: new T.Vector2() };
+  mat.onBeforeCompile = p => { p.uniforms.uSoir = uSoir;
+    p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 lueur;varying float vL;uniform vec2 uSoir;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=dot(lueur,uSoir);');
+    p.fragmentShader = p.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vL;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.47,.13)*vL;'); };
+  const ombre = new Lot(); /* volumes simples qui projettent les ombres à la place du décor détaillé */
+  const fixe = new Lot(), gauche = new Lot(), droite = new Lot(), lotDe = x => x < -21 ? gauche : x > 17 ? droite : fixe, etage = [new Lot(), new Lot(), new Lot()], enFace = new Lot(), enFaceVitres = new Lot();
 
   /* --- Sol : trottoirs, route, voie de tram engazonnée --- */
   const sol = new Lot();
@@ -142,36 +159,37 @@ export function creerScene(canvas, { reduit = false } = {}) {
   const mSol = new T.Mesh(sol.geo(), mat); mSol.receiveShadow = true; scene.add(mSol);
 
   /* --- Un immeuble : étages, volets, balcons, corniche, toit --- */
-  function immeuble(lot, vitres, x, w, etages, mur, volet, base, y0 = 4) {
-    const H = 2.75, h = etages * H, o = { base };
-    lot.box(x, y0 + h/2, -4, w, h, 8, mur, o);
-    lot.box(x, y0 + .06, .08, w, .22, .36, '#efe8da', o).box(x, y0 + h + .1, .12, w + .1, .34, .6, '#efe8da', o);
+  function immeuble(lot, vitres, x, w, etages, mur, volet, base, simple) {
+    const y0 = 4, H = 2.75, h = etages * H, o = { base };
+    lot.add(G.grille, x, y0 + h/2, 0, w, h, 1, mur, 0,0,0, base, 0).box(x, y0 + h/2, -4.02, w, h, 8, mur, o);
+    if (!base) ombre.box(x, (y0+h)/2 + .8, -4.3, w, y0 + h + 1.6, 7.6, '#fff').box(x, y0 + h + .1, .1, w, .3, .5, '#fff');
+    lot.pro(x, y0 + .06, .08, w, .22, .36, '#efe8da', base).box(x, y0 + h + .1, .12, w + .1, .34, .6, '#efe8da', o);
     const n = max(2, round(w / 2.1));
     for (let e = 0; e < etages; e++) for (let k = 0; k < n; k++) {
       const wx = x - w/2 + (k + .5) * w / n, wy = y0 + e * H + 1.45;
-      lot.box(wx, wy, .03, 1.16, 1.86, .1, '#f3eee3', o);
+      lot.pro(wx, wy, .03, 1.16, 1.86, .1, '#f3eee3', base);
       const lv = Array.isArray(vitres) ? vitres[floor(rnd()*3)] : vitres;
       lv.add(G.plan, wx, wy, .09, .94, 1.64, 1, '#ffffff', 0,0,0, base, .12);
-      lot.box(wx, wy, .1, .06, 1.64, .05, '#f3eee3', o).box(wx, wy + .25, .1, .94, .05, .05, '#f3eee3', o);
-      lot.box(wx - .84, wy, .09, .46, 1.78, .08, volet, o).box(wx + .84, wy, .09, .46, 1.78, .08, volet, o);
+      lot.pro(wx - .84, wy, .09, .46, 1.78, .08, volet, base).pro(wx + .84, wy, .09, .46, 1.78, .08, volet, base);
+      if (!simple) lot.add(G.plan, wx, wy, .12, .06, 1.64, 1, '#f3eee3', 0,0,0, base).add(G.plan, wx, wy + .25, .12, .94, .05, 1, '#f3eee3', 0,0,0, base);
       if (e === 0 || (e === 1 && w > 6 && k % 2)) {
-        lot.box(wx, wy - .98, .36, 1.7, .1, .6, '#d9d2c4', o).box(wx, wy - .3, .63, 1.7, .06, .05, '#23273a', o);
-        for (let r = 0; r < 8; r++) lot.box(wx - .8 + r * .23, wy - .62, .63, .035, .62, .035, '#23273a', o);
-        if (rnd() < .55) for (let f = 0; f < 11; f++) lot.add(G.ico, wx - .68 + f * .136, wy - .78 + rnd()*.16, .5 + rnd()*.1, .1,.1,.1, ['#5c8f45','#d9566b','#5c8f45','#6f9f4f','#f3dfb0'][f%5], 0,rnd()*3,0, base);
+        lot.box(wx, wy - .98, .36, 1.7, .1, .6, '#d9d2c4', o).pro(wx, wy - .3, .63, 1.7, .06, .05, '#23273a', base);
+        const nr = simple ? 4 : 8; for (let r = 0; r < nr; r++) lot.pro(wx - .8 + r * 1.61/(nr-1), wy - .62, .63, .035, .62, .035, '#23273a', base);
+        if (!simple && rnd() < .55) for (let f = 0; f < 11; f++) lot.add(G.oct, wx - .68 + f * .136, wy - .78 + rnd()*.16, .5 + rnd()*.1, .11,.11,.11, ['#5c8f45','#d9566b','#5c8f45','#6f9f4f','#f3dfb0'][f%5], 0,rnd()*3,0, base);
       }
     }
     /* toit d'ardoise, lucarnes, cheminées */
     lot.add(G.box, x, y0 + h + .95, -1.25, w, .2, 2.7, '#59617a', .75,0,0, base).box(x, y0 + h + .95, -4.6, w, 1.9, 5.4, '#59617a', o);
     for (let k = 0; k < 2; k++) { const lx = x + (k ? 1 : -1) * w * .24; lot.box(lx, y0+h+1.05, -.75, 1.1, 1.3, 1.5, '#efe8da', o).box(lx, y0+h+1.78, -.75, 1.36, .14, 1.8, '#454c63', o);
       (Array.isArray(vitres) ? vitres[k] : vitres).add(G.plan, lx, y0+h+1.08, .015, .72,.92,1,'#ffffff',0,0,0,base); }
-    lot.box(x + w*.36, y0+h+2.4, -3.4, .9, 1.7, .7, '#b9735a', o).add(G.cyl, x+w*.36-.2, y0+h+3.4, -3.4, .12,.4,.12,'#8c4f3c',0,0,0,base).add(G.cyl, x+w*.36+.2, y0+h+3.4, -3.4, .12,.4,.12,'#8c4f3c',0,0,0,base);
+    lot.box(x + w*.36, y0+h+2.4, -3.4, .9, 1.7, .7, '#b9735a', o).box(x+w*.36-.2, y0+h+3.4, -3.4, .22,.4,.22,'#8c4f3c',o).box(x+w*.36+.2, y0+h+3.4, -3.4, .22,.4,.22,'#8c4f3c',o);
   }
 
   /* --- Store rayé --- */
   function store(lot, x, w, col, base, y = 2.84) {
-    const n = round(w / .42);
+    const n = round(w / .42); if (!base) ombre.add(G.box, x, y, .85, w, .06, 1.75, '#fff', .33);
     for (let k = 0; k < n; k++) { const c = k % 2 ? '#fbf7ee' : col, px = x - w/2 + (k+.5)*w/n;
-      lot.add(G.box, px, y, .85, w/n, .06, 1.75, c, .33,0,0, base, 0).add(G.box, px, y - .42, 1.68, w/n, .3, .04, c, 0,0,0, base, 0); }
+      lot.add(G.box, px, y, .85, w/n, .06, 1.75, c, .33,0,0, base, 0).add(G.plan, px, y - .42, 1.7, w/n, .3, 1, c, 0,0,0, base, 0); }
   }
 
   /* --- Les cinq commerces --- */
@@ -197,7 +215,7 @@ export function creerScene(canvas, { reduit = false } = {}) {
     ens.position.set(x, 3.6, .245); scene.add(ens); enseignes.push(ens);
     /* rideau métallique */
     const rl = new Lot(); for (let k = 0; k < 14; k++) rl.box(0, -(k+.5)/14, 0, w - .9, 1/14*.86, .06, k % 2 ? '#a4abb9' : '#959dac', { v: 0 });
-    const rideau = new T.Mesh(rl.geo(), mat); rideau.position.set(x, 3.05, .02); rideau.receiveShadow = true; scene.add(rideau);
+    const rideau = new T.Mesh(rl.geo([.1,.12]), mat); rideau.position.set(x, 3.05, .02); rideau.receiveShadow = true; scene.add(rideau);
     boutiques.push({ x, rideau });
   });
 
@@ -205,17 +223,18 @@ export function creerScene(canvas, { reduit = false } = {}) {
   const retourne = new T.Matrix4().makeRotationY(PI).setPosition(0, 0, AXE * 2);
   function suite(lot, vit, x0, x1, base) {
     let x = x0; while (x < x1) { const w = 5.6 + rnd() * 3.4, c = murs[floor(rnd()*6)], b = ['#23273a','#1d4f35','#7d2536','#1c2b8f'][floor(rnd()*4)];
-      immeuble(lot, vit, x + w/2, w - .05, 1 + floor(rnd()*2.2), c, volets[floor(rnd()*4)], base);
+      immeuble(lot, vit, x + w/2, w - .05, 1 + floor(rnd()*2.2), c, volets[floor(rnd()*4)], base, true);
       lot.box(x + w/2, 2, -.3, w, 4, .5, b, { base }).box(x + w/2, 1.65, 0, w - 1.4, 2.3, .12, '#c8d6e6', { base });
       if (rnd() < .65) store(lot, x + w/2, w - .6, SHOPS[floor(rnd()*5)].store, base);
       x += w; }
   }
-  suite(fixe, etage, -75, -21.5); suite(fixe, etage, LARG*2.5, 52);
+  suite(gauche, etage, -75, -21.5); suite(droite, etage, LARG*2.5, 52);
   suite(enFace, enFaceVitres, -36, 74, retourne);
 
   /* --- Arbres et lampadaires --- */
   const lampes = [];
   function arbre(lot, x, z, s = 1, t = 0) { /* t : hauteur de tronc en plus, pour laisser voir l'enseigne */
+    if (lot !== enFace) ombre.box(x, 1.7*s + t/2, z, .2, 3.4*s + t, .2, '#fff').add(G.ico, x, 4.2*s + t, z, 1.25*s, 1.2*s, 1.2*s, '#fff');
     lot.add(G.cyl, x, 1.7*s + t/2, z, .12*s, 3.4*s + t, .12*s, '#7a5a42').box(x, .03, z, 1.3, .06, 1.3, '#8a7f70');
     for (const [a,b,c,r] of [[0,4.3,0,1.05],[.6,3.8,.2,.75],[-.6,3.9,-.2,.8],[.1,5.1,.1,.75]]) lot.add(G.ico, x+a*s, b*s + t, z+c*s, r*s, r*s*.92, r*s, ['#5f8f45','#6f9f4f','#547f3f'][floor(rnd()*3)], rnd()*3, rnd()*3, 0, null, .08);
   }
@@ -225,15 +244,19 @@ export function creerScene(canvas, { reduit = false } = {}) {
   }
   for (const x of [-LARG*.5-LARG, LARG*1.5]) arbre(fixe, x, 4.1, .9, 1.9);
   for (const x of [-LARG*2.5, -LARG*.5, LARG*.5, LARG*2.5]) lampadaire(fixe, x, 4.2, 1);
-  for (let x = -72; x < -20; x += 9) { arbre(fixe, x, 4.1, 1.05); if (x < -24) lampadaire(fixe, x + 4.5, 4.2, 1); }
-  for (let x = 23; x < 52; x += 9) arbre(fixe, x, 4.1, 1.05);
+  for (let x = -72; x < -20; x += 9) { arbre(lotDe(x), x, 4.1, 1.05); if (x < -24) lampadaire(lotDe(x + 4.5), x + 4.5, 4.2, 1); }
+  for (let x = 23; x < 52; x += 9) arbre(lotDe(x), x, 4.1, 1.05);
   for (let x = -70; x < 40; x += 9) { arbre(enFace, x, AXE*2 - 4.1, 1.05); if (x > -40) lampadaire(enFace, x + 4.5, AXE*2 - 4.2, -1); }
   /* bancs et vélos */
   for (const x of [-23.6, 18.8]) fixe.box(x, .48, 3.6, 1.8, .08, .5, '#a56a37').box(x, .85, 3.86, 1.8, .4, .06, '#a56a37').box(x-.7,.22,3.6,.08,.44,.44,'#23273a').box(x+.7,.22,3.6,.08,.44,.44,'#23273a');
 
-  const M = (lot, m, ombre) => { const o = new T.Mesh(lot.geo(), m); o.castShadow = o.receiveShadow = !!ombre; scene.add(o); return o; };
-  M(fixe, mat, true);
+  /* lumière du soir : [vitrines, réverbères] */
+  const sources = [...SHOPS.map((_, i) => [sx(i) + .6, 2.3, 1.5, 0, 9, 11]), ...lampes.map(l => [l.x, l.y - .15, l.z, 1, 7, 9])];
+  const eclaire = (P, N, i, l, j) => { for (const [x,y,z,c,f,R] of sources) { const dx = x-P[i], dy = y-P[i+1], dz = z-P[i+2]; if (abs(dx) > R || abs(dz) > R) continue; const d = max(.5, Math.hypot(dx,dy,dz)); if (d > R) continue; const k = (dx*N[i]+dy*N[i+1]+dz*N[i+2])/d; if (k > 0) l[j+c] += f*k*Math.pow(d,-1.6)*(1-(d/R)**4)**2; } };
+  const M = (lot, m, recoit) => { const o = new T.Mesh(lot.geo(m === mat ? eclaire : null), m); o.receiveShadow = !!recoit; o.matrixAutoUpdate = false; scene.add(o); return o; };
+  M(fixe, mat, true); M(gauche, mat, true); M(droite, mat, true);
   const mFace = M(enFace, mat, false);
+  { const m = M(ombre, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })), g = m.geometry; m.castShadow = true; m.frustumCulled = false; g.setDrawRange(0,0); m.onBeforeShadow = () => g.setDrawRange(0,Infinity); m.onAfterShadow = () => g.setDrawRange(0,0); }
   const vitreMat = [0,1,2].map(() => new T.MeshBasicMaterial({ vertexColors: true }));
   etage.forEach((l, i) => M(l, vitreMat[i]));
   const mFaceV = M(enFaceVitres, vitreMat[1]);
@@ -256,40 +279,40 @@ export function creerScene(canvas, { reduit = false } = {}) {
   /* --- Ciel : dégradé, soleil, lune, étoiles --- */
   const uC = { haut:{value:new T.Color()}, mil:{value:new T.Color()}, hor:{value:new T.Color()}, sol:{value:new T.Color()}, dir:{value:V(0,1,0)}, lune:{value:V(-.32,.62,-1).normalize()}, nuit:{value:0}, gris:{value:0}, vis:{value:1} };
   const ciel = new T.Mesh(new T.SphereGeometry(600, 32, 20), new T.ShaderMaterial({ uniforms: uC, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false,
-    vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999999;}',
     fragmentShader: `varying vec3 d;uniform vec3 haut,mil,hor,sol,dir,lune;uniform float nuit,gris,vis;
       float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 c=mix(hor,mil,smoothstep(.0,.34,y));c=mix(c,haut,smoothstep(.28,.85,y));
       float a=dot(n,dir);c+=sol*vis*(.42*pow(max(a,0.),14.)+.35*pow(max(a,0.),90.));c=mix(c,vec3(dot(c,vec3(.33)))*.86,gris*.75);
       c=mix(c,mix(sol,vec3(1.,.97,.86),.62),smoothstep(.99795,.9983,a)*vis*(1.-gris));
-      vec3 g=floor(n*380.);float s=step(.9982,h(g))*smoothstep(.1,.4,y);c+=s*nuit*(.45+.55*h(g+3.));
+      if(nuit>.01){vec3 g=floor(n*380.);float s=step(.9982,h(g))*smoothstep(.1,.4,y);c+=s*nuit*(.45+.55*h(g+3.));}
       float l=dot(n,lune);float cr=smoothstep(.99905,.99925,l)*(1.-smoothstep(.99905,.9994,dot(n,normalize(lune+vec3(.016,.012,0.)))));c+=vec3(.95,.96,1.)*cr*nuit+vec3(.3,.36,.6)*pow(max(l,0.),160.)*nuit*.5;
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
-      }` })); ciel.renderOrder = -1; ciel.frustumCulled = false; scene.add(ciel);
+      }` })); ciel.renderOrder = 5; /* après le décor : seuls les pixels de ciel visibles sont calculés */ ciel.frustumCulled = false; scene.add(ciel);
 
   /* --- Nuages --- */
   const nuages = new T.Group(), nuMat = new T.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: .95, fog: false });
-  for (let k = 0; k < 9; k++) { const l = new Lot(); for (let j = 0; j < 6; j++) l.add(G.sph, (j-2.5)*4.2, rnd()*2.4, rnd()*3, 3.4+rnd()*2.6, 2+rnd()*1.7, 3, '#ffffff');
+  for (let k = 0; k < 9; k++) { const l = new Lot(); for (let j = 0; j < 6; j++) l.add(G.ico, (j-2.5)*4.2, rnd()*2.4, rnd()*3, 3.4+rnd()*2.6, 2+rnd()*1.7, 3, '#ffffff');
     const m = new T.Mesh(l.geo(), nuMat); m.userData = { x: (k/9)*300-150, v: .5+rnd()*.7 }; m.position.set(0, 62+rnd()*34, -125-rnd()*30); nuages.add(m); }
   scene.add(nuages);
 
   /* --- Lumières --- */
   const hemi = new T.HemisphereLight('#ffffff', '#b9a68c', 2); scene.add(hemi);
   const soleil = new T.DirectionalLight('#ffffff', 3); soleil.castShadow = true;
-  soleil.shadow.mapSize.setScalar(mobile ? 1024 : 2048); Object.assign(soleil.shadow.camera, { left:-30, right:30, top:24, bottom:-20, near:1, far:130 }); soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .05;
+  soleil.shadow.mapSize.setScalar(logiciel ? 512 : 1024); Object.assign(soleil.shadow.camera, { left:-30, right:30, top:24, bottom:-20, near:1, far:130 }); soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .05;
   scene.add(soleil, soleil.target);
-  const spots = SHOPS.map((_, i) => { const l = new T.PointLight('#ffb765', 0, 11, 1.6); l.position.set(sx(i) + .6, 2.3, 1.5); scene.add(l); return l; });
+  let soleilVu = -9;
 
   const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64,64,0,64,64,64);
     r.addColorStop(0,'rgba(255,214,150,1)'); r.addColorStop(.25,'rgba(255,190,110,.42)'); r.addColorStop(1,'rgba(255,170,90,0)'); g.fillStyle = r; g.fillRect(0,0,128,128); return new T.CanvasTexture(c); })();
   const haloMat = new T.SpriteMaterial({ map: halo, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false });
   const flaqueMat = new T.MeshBasicMaterial({ map: halo, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false });
-  const halosFace = new T.Group(); scene.add(halosFace);
+  const halosFace = new T.Group(), lueurs = new T.Group(); lueurs.add(halosFace); scene.add(lueurs);
   const flaqueG = new T.PlaneGeometry(1,1).rotateX(-PI/2);
-  for (const L of lampes) { const cible = L.z > AXE ? halosFace : scene; const s = new T.Sprite(haloMat); s.position.copy(L); s.scale.setScalar(2.3); cible.add(s);
+  for (const L of lampes) { const cible = L.z > AXE ? halosFace : lueurs; const s = new T.Sprite(haloMat); s.position.copy(L); s.scale.setScalar(2.3); cible.add(s);
     const f = new T.Mesh(flaqueG, flaqueMat); f.position.set(L.x, .035, L.z); f.scale.set(7,1,4.6); cible.add(f); }
-  SHOPS.forEach((_, i) => { const f = new T.Mesh(flaqueG, flaqueMat); f.position.set(sx(i)+.4, .03, 2.1); f.scale.set(9,1,6); scene.add(f); });
+  SHOPS.forEach((_, i) => { const f = new T.Mesh(flaqueG, flaqueMat); f.position.set(sx(i)+.4, .03, 2.1); f.scale.set(9,1,6); lueurs.add(f); });
 
   /* --- Pains en vitrine : ils partent au fil de la journée --- */
   const TEINTE = { baguette:'#d08a3c', rond:'#e6a0a8', miche:'#b06a30', legume:'#6fa04a', croissant:'#dc9a45' };
@@ -314,10 +337,9 @@ export function creerScene(canvas, { reduit = false } = {}) {
       else if (S.pain === 'croissant') l.add(G.arc, x, .4 + rnd()*.06, z, .19,.19,.24, c, -PI/2+.3,0,rnd()*6,null,.12);
       else if (S.pain === 'legume') l.add(G.ico, x, .37 + rnd()*.08, z, .15,.14,.14, ['#6fa04a','#e2702f','#c93a36','#f0c04a'][k%4], rnd()*3,rnd()*3,0);
       else l.add(G.cyl, x, .37, z, .14,.1,.12, '#d9a05a').add(G.cyl, x, .43, z, .11,.05,.09, k%2 ? '#d9566b' : '#f3dfb0'); }
-    return l.geo();
+    return l.geo([.28,.35]);
   }
-  const ombrer = o => { o.traverse(c => { if (c.isMesh) c.castShadow = true; }); return o; };
-  const gCouv = new Lot().box(0,.04,-.36,.8,.08,.84,'#2a2f3a',{v:0}).geo();
+  const gCouv = new Lot().box(0,.04,-.36,.8,.08,.84,'#2a2f3a',{v:0}).geo([.25,.35]);
 
   /* --- Personnages --- */
   const PEAU = ['#f0c6a2','#c98f66','#8d5a3b','#e8b48c','#6e452e'];
@@ -328,10 +350,10 @@ export function creerScene(canvas, { reduit = false } = {}) {
     if (tablier) c.box(0,.98,.165,.36,.78,.05,'#fbf7ee').box(0,1.02,-.17,.4,.06,.05,'#fbf7ee');
     if (toque) c.add(G.cyl, 0,1.88,-.02, .16,.16,.16,'#ffffff').add(G.sph, 0,1.98,-.02, .21,.1,.21,'#ffffff');
     if (sac) c.box(.3,.72,.05,.22,.3,.16,'#d9b27a').add(G.cap,.3,.92,.05,.07,.18,.07,'#d08a3c',.2,0,.1);
-    g.add(new T.Mesh(c.geo(), mat));
-    const membre = (x, y, l, e, col, bout) => { const L = new Lot().box(0,-l/2,0,e,l,e,col).box(0,-l,.03,e*1.1,.09,e*1.5,bout); const m = new T.Mesh(L.geo(), mat); m.position.set(x,y,0); g.add(m); return m; };
+    g.add(new T.Mesh(c.geo([.3,.35]), mat));
+    const membre = (x, y, l, e, col, bout) => { const L = new Lot().box(0,-l/2,0,e,l,e,col).box(0,-l,.03,e*1.1,.09,e*1.5,bout); const m = new T.Mesh(L.geo([.3,.35]), mat); m.position.set(x,y,0); g.add(m); return m; };
     g.userData = { jg: membre(-.1,.82,.78,.14,bas,'#23273a'), jd: membre(.1,.82,.78,.14,bas,'#23273a'), bg: membre(-.29,1.4,.58,.1,haut,peau), bd: membre(.29,1.4,.58,.1,haut,peau) };
-    ombrer(g); scene.add(g); return g;
+    scene.add(g); return g;
   }
   const marche = (g, ph, amp, porte) => { const u = g.userData, s = sin(ph) * amp; u.jg.rotation.x = s; u.jd.rotation.x = -s; if (porte) { u.bg.rotation.x = u.bd.rotation.x = -1.25; } else { u.bg.rotation.x = -s*.8; u.bd.rotation.x = s*.8; } u.bd.rotation.z = 0; };
 
@@ -339,19 +361,24 @@ export function creerScene(canvas, { reduit = false } = {}) {
     const p = perso({ haut: S.store === '#0c0e14' ? '#4a5270' : S.store, bas: '#3a4157', peau: PEAU[i], cheveux: ['#3b2a20','#7a4a28','#1c1a1a','#c9a05a','#2a1d18'][i], tablier: true, toque: i !== 3 });
     p.scale.setScalar(1.06);
     const geo = caisse(S), kx = sx(i) + .1, kz = 4.15;
-    const caisses = [0,1,2,3].map(k => { const m = new T.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; m.userData.but = V(kx + (k%2)*1.06, floor(k/2)*.42, kz + (k%2)*.08); m.userData.ry = [.08,-.1,-.12,.14][k]; scene.add(m); return m; });
+    const caisses = [0,1,2,3].map(k => { const m = new T.Mesh(geo, mat); m.userData.but = V(kx + (k%2)*1.06, floor(k/2)*.42, kz + (k%2)*.08); m.userData.ry = [.08,-.1,-.12,.14][k]; scene.add(m); return m; });
     const pl = new Lot().add(G.box,0,.52,0,.74,.96,.68,'#3c4454').box(0,.99,0,.8,.06,.74,'#2a2f3a').add(G.cyl,-.3,.1,-.34,.1,.08,.1,'#1a1d25',0,0,PI/2).add(G.cyl,.3,.1,-.34,.1,.08,.1,'#1a1d25',0,0,PI/2).box(0,.62,.345,.34,.2,.02,'#7fc26a');
-    const poub = new T.Mesh(pl.geo(), mat); poub.position.set(kx + 2.05, 0, kz - .02); poub.castShadow = true; const couv = new T.Mesh(gCouv, mat); couv.position.set(0,1.0,.36); couv.castShadow = true; poub.add(couv); scene.add(poub);
+    const poub = new T.Mesh(pl.geo([.25,.35]), mat); poub.position.set(kx + 2.05, 0, kz - .02); const couv = new T.Mesh(gCouv, mat); couv.position.set(0,1.0,.36); poub.add(couv); scene.add(poub);
     return { p, caisses, poub, couv, porteX: sx(i) - 1.85 };
   });
 
   /* --- Passants --- */
-  const nb = mobile ? 9 : 14, HAUTS = ['#2340ff','#d9566b','#f0c04a','#5f8f45','#eef1fa','#8b7fb8','#e2702f','#0c0e14'], BAS = ['#23273a','#6b7390','#8a7f70','#3b3f74'];
+  const nb = mobile || logiciel ? 9 : 14, HAUTS = ['#2340ff','#d9566b','#f0c04a','#5f8f45','#eef1fa','#8b7fb8','#e2702f','#0c0e14'], BAS = ['#23273a','#6b7390','#8a7f70','#3b3f74'];
   const paraG = (() => { const g = new T.ConeGeometry(.72,.34,9,1,true).toNonIndexed(); g.computeVertexNormals(); return g; })(), mancheG = new T.CylinderGeometry(.015,.015,1,5);
   const passants = Array.from({ length: nb }, (_, k) => { const g = perso({ haut: HAUTS[k%8], bas: BAS[k%4], peau: PEAU[(k*3)%5], cheveux: ['#1c1a1a','#7a4a28','#c9a05a','#8f8f95'][k%4], sac: k % 3 === 1 });
-    const s = .9 + rnd()*.16; g.scale.setScalar(s); const par = new T.Group(), toile = new T.Mesh(paraG, new T.MeshLambertMaterial({ color: HAUTS[(k+3)%8], side: T.DoubleSide })), manche = new T.Mesh(mancheG, mat2()); toile.position.y = .5; toile.castShadow = true; par.add(toile, manche); par.position.set(.2,1.75,.12); g.add(par);
+    const s = .9 + rnd()*.16; g.scale.setScalar(s); const par = new T.Group(), toile = new T.Mesh(paraG, new T.MeshLambertMaterial({ color: HAUTS[(k+3)%8], side: T.DoubleSide })), manche = new T.Mesh(mancheG, mat2()); toile.position.y = .5; par.add(toile, manche); par.position.set(.2,1.75,.12); g.add(par);
     return { g, par, sens: k%2 ? 1 : -1, v: .95+rnd()*.6, x0: rnd()*52, z: [1.95,2.55,3.05][k%3] + rnd()*.2, seuil: (k+.5)/nb }; });
   function mat2() { return mat2.m ||= new T.MeshLambertMaterial({ color: '#23273a' }); }
+
+  /* --- Taches d'ombre au sol, en un seul objet --- */
+  const nT = nb + 5 + 20 + 5, taches = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), d = g.createRadialGradient(32,32,4,32,32,32); d.addColorStop(0,'rgba(20,22,40,.6)'); d.addColorStop(.55,'rgba(20,22,40,.34)'); d.addColorStop(1,'rgba(20,22,40,0)'); g.fillStyle = d; g.fillRect(0,0,64,64);
+    const m = new T.InstancedMesh(flaqueG, new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, fog: false }), nT); m.frustumCulled = false; scene.add(m); return m; })();
+  let nTache = 0; const tache = (x, z, w, d) => { _m.makeScale(w,1,d).setPosition(x,.04,z); taches.setMatrixAt(nTache++, _m); };
 
   /* --- Tram --- */
   const tram = new T.Group(); {
@@ -360,21 +387,21 @@ export function creerScene(canvas, { reduit = false } = {}) {
       for (const s of [1,-1]) { v.box(x,2.25,s*1.205,7.5,1.25,.02,'#ffffff',{v:0}); for (const d of [-2.2,2.2]) c.box(x+d,1.95,s*1.21,.08,2.5,.05,'#2340ff',{v:0}); for (const d of [-3.1,0,3.1]) c.box(x+d,2.25,s*1.215,.1,1.3,.04,'#eef1fa',{v:0}); } }
     for (const x of [-4.15,4.15]) c.box(x,1.9,0,.4,2.6,2.1,'#4a5270',{v:0});
     for (const s of [1,-1]) { c.box(s*12.7,1.6,0,1,2.1,2.2,'#eef1fa',{v:0}).box(s*12.95,.75,0,.7,.4,2,'#2340ff',{v:0}); v.box(s*12.55,2.75,0,1,.9,2.1,'#ffffff',{v:0}); }
-    const a = new T.Mesh(c.geo(), mat); a.castShadow = true; tram.add(a, new T.Mesh(v.geo(), tramV())); tram.position.z = AXE - 1.15; scene.add(tram);
+    const a = new T.Mesh(c.geo(), mat); tram.add(a, new T.Mesh(v.geo(), tramV())); tram.position.z = AXE - 1.15; scene.add(tram);
   }
   function tramV() { return tramV.m ||= new T.MeshBasicMaterial({ vertexColors: true }); }
 
   /* --- Pluie --- */
-  const nG = mobile ? 700 : 1500, gP = new Float32Array(nG*6), g0 = Array.from({ length: nG }, () => [(rnd()-.5)*46, rnd()*20, rnd()*24, 13+rnd()*6]);
+  const nG = mobile || logiciel ? 500 : 1100, gP = new Float32Array(nG*6), g0 = Array.from({ length: nG }, () => [(rnd()-.5)*46, rnd()*20, rnd()*24, 13+rnd()*6]);
   const pluieG = new T.BufferGeometry(); pluieG.setAttribute('position', new T.BufferAttribute(gP,3));
   const pluie = new T.LineSegments(pluieG, new T.LineBasicMaterial({ color: '#dfe8ff', transparent: true, opacity: 0, fog: false })); pluie.frustumCulled = false; scene.add(pluie);
 
   /* --- Étiquettes de la méthode, au-dessus de chaque commerce --- */
-  const etiq = SHOPS.map((S, i) => { const c = document.createElement('canvas'); c.width = 512; c.height = 320; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
-    const m = new T.Mesh(new T.PlaneGeometry(4.3, 2.69), new T.MeshBasicMaterial({ map: t, transparent: true, fog: false, toneMapped: false })); m.position.set(sx(i), 6.1, 2.3); scene.add(m); return { m, c, t, etape: 0 }; });
+  const toileT = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const etiq = SHOPS.map((S, i) => { const vues = [0,1,2].map(() => toileT(512,320)), m = new T.Mesh(new T.PlaneGeometry(4.3, 2.69), new T.MeshBasicMaterial({ map: vues[0], transparent: true, fog: false, toneMapped: false })); m.position.set(sx(i), 6.1, 2.3); scene.add(m); return { m, vues }; });
   const police = (g, p, f = 'extra-condensed') => { g.font = `800 ${p}px Archivo, "Arial Narrow", sans-serif`; try { g.fontStretch = f; } catch {} };
   function dessine(E, S, i, etape) {
-    const g = E.c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,512,320); g.strokeStyle = '#0c0e14'; g.lineWidth = 10; g.strokeRect(5,5,502,310); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    const g = E.vues[etape-1].image.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,512,320); g.strokeStyle = '#0c0e14'; g.lineWidth = 10; g.strokeRect(5,5,502,310); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = etape === 3 ? '#2340ff' : '#0c0e14'; g.fillRect(5,5,502,64); g.fillStyle = '#fff'; police(g, 44); g.fillText(['','VENTES ET INVENDUS','CE QUI CHANGE LA DEMANDE','DEMAIN, PRÉVOIR'][etape], 24, 53, 464);
     if (etape === 1) for (let k = 0; k < 7; k++) { const h = 120 + 50*sin(k*1.7+i*2), r = 22 + 26*abs(sin(k*2.3+i)), x = 28 + k*66; g.fillStyle = '#0c0e14'; g.fillRect(x, 262-h+r, 48, h-r); g.fillStyle = '#ff7a3c'; g.fillRect(x, 262-h, 48, r-5); police(g, 28); g.fillStyle = '#5a6275'; g.textAlign = 'center'; g.fillText('LMMJVSD'[k], x+24, 296); }
     if (etape === 2) [['MARDI','jour'],['PLUIE','pluie'],['ÉCOLE','cal']].forEach(([t, ic], k) => { const x = 92 + k*164; g.strokeStyle = g.fillStyle = '#2340ff'; g.lineWidth = 9; g.lineCap = g.lineJoin = 'round'; g.beginPath();
@@ -383,10 +410,13 @@ export function creerScene(canvas, { reduit = false } = {}) {
       else { g.moveTo(x-46,128); g.lineTo(x,106); g.lineTo(x+46,128); g.lineTo(x,150); g.closePath(); g.moveTo(x-28,142); g.lineTo(x-28,172); g.quadraticCurveTo(x,192,x+28,172); g.lineTo(x+28,142); }
       g.stroke(); g.fillStyle = '#0c0e14'; police(g, 46); g.textAlign = 'center'; g.fillText(t, x, 262, 138); });
     if (etape === 3) { g.fillStyle = '#0c0e14'; police(g, 190); g.fillText(S.demain, 24, 238, 190); const w = min(190, g.measureText(S.demain).width); police(g, 52); g.fillText(S.produit.toUpperCase(), 24, 294, 464); g.strokeStyle = '#2340ff'; g.lineWidth = 12; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(60 + w + k*(410-w)/5, 200 - 34*sin(k*1.4+i) - k*8); g.stroke(); }
-    E.t.needsUpdate = true; E.etape = etape;
+    E.vues[etape-1].needsUpdate = true;
   }
-  function peintEnseignes() { enseignes.forEach((m, i) => { const c = document.createElement('canvas'); c.width = 1024; c.height = 122; const g = c.getContext('2d'); g.fillStyle = '#fbf7ee'; police(g, 104, 'semi-condensed'); g.textAlign = 'center'; g.textBaseline = 'middle'; try { g.letterSpacing = '10px'; } catch {} g.fillText(SHOPS[i].nom, 512, 66, 1000);
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; m.material.map = t; m.material.needsUpdate = true; }); etiq.forEach(e => e.etape = 0); }
+  enseignes.forEach(m => { m.material.map = toileT(1024,122); });
+  function peintEnseignes() {
+    enseignes.forEach((m, i) => { const t = m.material.map, g = t.image.getContext('2d'); g.clearRect(0,0,1024,122); g.fillStyle = '#fbf7ee'; police(g, 104, 'semi-condensed'); g.textAlign = 'center'; g.textBaseline = 'middle'; try { g.letterSpacing = '10px'; } catch {} g.fillText(SHOPS[i].nom, 512, 66, 1000); t.needsUpdate = true; });
+    etiq.forEach((e, i) => { for (const k of [1,2,3]) dessine(e, SHOPS[i], i, k); });
+  }
   peintEnseignes();
   const pret = (document.fonts ? document.fonts.load('800 40px Archivo', 'ÉA') : Promise.resolve()).then(peintEnseignes, () => {});
 
@@ -394,10 +424,11 @@ export function creerScene(canvas, { reduit = false } = {}) {
   const W = { w: 1, h: 1, portrait: false }, souris = { x: 0, y: 0, cx: 0, cy: 0 };
   const P0 = V(0,0,0), L0 = V(0,0,0), cA = new T.Color(), cB = new T.Color(), DIRJ = V(0,0,0);
   const JAUNE = new T.Color('#ffc76e'), JOUR = new T.Color('#9fb8d4'), SOMBRE = new T.Color('#1a2140');
-  let ratio = min(devicePixelRatio || 1, mobile ? 1.6 : 2);
+  /* Nombre maximal de pixels calculés par image, du plus fin au plus léger */
+  const BUDGET = [1.9e6, 1.35e6, .9e6, .55e6, .32e6, .16e6]; let niveau = logiciel ? 4 : mobile ? 2 : 0;
 
   function taille(w, h) {
-    W.w = w; W.h = h; W.portrait = w / h < .95; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
+    W.w = w = max(1,w); W.h = h = max(1,h); W.portrait = w / h < .95; renderer.setPixelRatio(min(devicePixelRatio || 1, 2, Math.sqrt(BUDGET[niveau] / (w*h)))); renderer.setSize(w, h, false);
     cam.aspect = w / h; cam.fov = W.portrait ? 46 : clamp(40 * 1.6 / max(cam.aspect, 1.15), 32, 52);
     /* on remonte la scène pour laisser la place au texte, posé sur la route */
     cam.setViewOffset(w, h, 0, h * (W.portrait ? .17 : .11), w, h); cam.updateProjectionMatrix();
@@ -427,7 +458,8 @@ export function creerScene(canvas, { reduit = false } = {}) {
     uC.dir.value.set(mix(-1,W.portrait ? .05 : -.14,ss(d,0,.55)), lire(HAUTEUR,h), mix(-.02,-1,ss(d,.1,.6))).normalize();
     scene.fog.color.copy(uC.hor.value).lerp(uC.mil.value,.35).lerp(cA.set('#a9b3c2'), pl*.8); scene.fog.near = mix(45,25,pl); scene.fog.far = mix(420,230,pl);
     if (h < 21.1) DIRJ.set(mix(-.9,.85,d), .34 + sin(a)*.95, .62); else DIRJ.set(-.5,.9,.6); DIRJ.normalize();
-    soleil.position.copy(DIRJ).multiplyScalar(60); soleil.color.copy(uC.sol.value); soleil.intensity = force * (1 - pl*.8); soleil.castShadow = force > .15;
+    soleil.position.copy(DIRJ).multiplyScalar(60); soleil.color.copy(uC.sol.value); soleil.intensity = force * (1 - pl*.8); soleil.shadow.intensity = ss(force,.1,.5);
+    if (abs(h - soleilVu) > .07) { soleilVu = h; renderer.shadowMap.needsUpdate = true; }
     hemi.intensity = amb * (1 - pl*.12); hemi.color.copy(uC.mil.value).lerp(cA.set('#ffffff'),.62); hemi.groundColor.set('#c9b08c').lerp(cA.set('#3a4270'), nuit);
     nuMat.color.copy(uC.hor.value).lerp(cA.set('#ffffff'), .6*(1-nuit)).lerp(cA.set('#8d97a8'), pl).multiplyScalar(1 - nuit*.55); nuMat.opacity = .95 - nuit*.6;
     nuages.children.forEach(m => { const u = m.userData; m.position.x = ((u.x + t*u.v + h*9 + 1500) % 300) - 150; });
@@ -435,15 +467,17 @@ export function creerScene(canvas, { reduit = false } = {}) {
     /* boutiques : rideaux, éclairage, vitrines */
     const lum = max(nuit, 1 - ss(h,6.6,8), pl*.45, ss(h,18.3,20)*.8);
     boutiques.forEach((s, i) => { const o = 6.7 + i*.09, f = (j2 ? 21.05 : 21.55) + i*.12, ouv = ss(h,o,o+.55)*(1-ss(h,f,f+.55)); s.rideau.scale.y = mix(3.02,.12,ouv); s.ouv = ouv;
-      spots[i].intensity = 26*lum*ouv; vitrines[i].count = round(vitrines[i].userData.n * fraction(E, i)); vitrines[i].visible = vitrines[i].count > 0; });
+      vitrines[i].count = round(vitrines[i].userData.n * fraction(E, i)); vitrines[i].visible = vitrines[i].count > 0; });
     intMat.color.setScalar(mix(.82,1.06,lum));
     vitreMat.forEach((m, i) => { const on = max(ss(h,18.6+i*.7,19.3+i*.7)*(1-ss(h,22+i*.5,22.6+i*.5)), i === 1 ? 1-ss(h,6.8,7.4) : 0); m.color.copy(JOUR).lerp(cA.copy(uC.mil.value),.35).lerp(SOMBRE,nuit*.9).lerp(JAUNE,on*.95); });
     tramV().color.copy(cB.set('#7f97b5')).lerp(JAUNE, lum);
+    uSoir.value.set(lum*boutiques.reduce((a, s) => a + s.ouv, 0)/5, max(ss(h,19.6,20.4), 1-ss(h,6.5,7.1)));
     const la = max(ss(h,19.6,20.4), 1-ss(h,6.5,7.1)); haloMat.opacity = la*.95; flaqueMat.opacity = la*.34;
-    haloMat.visible = flaqueMat.visible = la > .01;
+    lueurs.visible = la > .01;
     enseignes.forEach(m => m.material.color.setScalar(mix(.95,1,lum)));
 
     /* commerçants et caisses */
+    nTache = 0;
     equipe.forEach((e, i) => { const { tr, k, r, qi } = E.qs[i], actif = qi > 0 && qi < 1, X = e.porteX; let x, z, ry = 0, porte = false, amp = 0;
       e.caisses.forEach((c, n) => { c.visible = tr > 0 && (n < k || (n === k && qi > 0) || qi >= 1) && n < tr; c.position.copy(c.userData.but); c.rotation.set(0,c.userData.ry,0); });
       if (tr && actif) { const c = e.caisses[k], bx = c.userData.but.x - .1, bz = 3.3;
@@ -462,6 +496,10 @@ export function creerScene(canvas, { reduit = false } = {}) {
     const foule = ss(h,7,9)*(1-ss(h,18.8,20.4))*(1-pl*.45) + .16*ss(h,20,21)*(1-ss(h,21.8,22.4)), tt = reduit ? h*4 : t;
     passants.forEach(p => { const on = foule > p.seuil; p.vu = clamp((p.vu ?? 0) + (on ? 1 : -1)*(reduit ? 1 : dt*2.5)); p.g.visible = p.vu > .02; if (!p.g.visible) return; const x = ((p.x0 + tt*p.v) % 52); p.g.position.set(p.sens*(x-26), abs(sin(x*2.7))*.035, p.z); p.g.rotation.y = p.sens*PI/2; marche(p.g, x*2.7, .55); p.g.scale.setScalar(.98*p.vu); p.par.visible = pl > .12; if (p.par.visible) { p.par.scale.setScalar(ss(pl,.1,.4)); p.g.userData.bd.rotation.x = -1.9; } });
 
+    equipe.forEach(e => { if (e.p.visible && e.p.position.z > -.5) tache(e.p.position.x, e.p.position.z, 1.1, .9); for (let n = 0; n < 2; n++) if (e.caisses[n].visible && e.caisses[n].position.y < .3) tache(e.caisses[n].position.x, e.caisses[n].position.z + .1, 1.7, 1.25); if (e.poub.visible) tache(e.poub.position.x, e.poub.position.z + .1, 1.5, 1.4); });
+    passants.forEach(p => { if (p.g.visible) tache(p.g.position.x, p.g.position.z, 1.1*p.vu, .9*p.vu); });
+    taches.count = nTache; taches.instanceMatrix.needsUpdate = true;
+
     /* tram : il passe en début d'après-midi, et repasse à l'envers quand on rembobine */
     tram.position.x = mix(-75, 75, inv(h, 14.2, 16.9)); tram.visible = !j2 && h > 14.2 && h < 16.9;
 
@@ -471,7 +509,7 @@ export function creerScene(canvas, { reduit = false } = {}) {
 
     /* étiquettes */
     const et = b < 7.72 ? 1 : b < 8.52 ? 2 : 3, ap = i => ss(b,7.12+i*.05,7.3+i*.05)*(1-ss(b,9.25+i*.03,9.4+i*.03)), tour = x => abs(cos(PI*ss(x,0,1)));
-    etiq.forEach((e, i) => { const v = ap(i), d1 = b - 7.72 - i*.03, d2 = b - 8.52 - i*.03, etL = d1 < 0 ? 1 : d2 < 0 ? 2 : 3; e.m.visible = v > .01; if (!e.m.visible) return; if (e.etape !== etL) dessine(e, SHOPS[i], i, etL);
+    etiq.forEach((e, i) => { const v = ap(i), d1 = b - 7.72 - i*.03, d2 = b - 8.52 - i*.03, etL = d1 < 0 ? 1 : d2 < 0 ? 2 : 3; e.m.visible = v > .01; if (!e.m.visible) return; e.m.material.map = e.vues[etL-1];
       const f = tour(clamp(d1/.14+.5))*tour(clamp(d2/.14+.5)); e.m.scale.set(v*max(f,.02),v,1); e.m.position.y = 6.1 + (reduit ? 0 : sin(t*1.3+i)*.06); });
 
     camera(b, dt);
@@ -482,5 +520,17 @@ export function creerScene(canvas, { reduit = false } = {}) {
   /* part de la vitrine encore pleine : ce qui reste le soir sort dans les caisses */
   function fraction(E, i) { const { h, j2, qs } = E, reste = j2 ? (SHOPS[i].trips2 ? .16 : .04) : .55; return h < 19.2 ? mix(1, reste, ss(h,7.4,18.8)) : reste*(1 - (qs[i].tr ? qs[i].qi : ss(h,20,21))); }
 
-  return { rendu, taille, etat, pret, souris, renderer, baisse() { if (ratio > .8) { ratio = max(.8, ratio*.8); taille(W.w, W.h); return true; } return false; } };
+  /* Prépare tout avant le premier défilement (programmes graphiques, textures), pour qu'aucun objet
+     ne provoque de blocage la première fois qu'il apparaît. */
+  async function chauffe() {
+    await pret; for (const e of etiq) e.vues.forEach(t => renderer.initTexture(t));
+    const caches = []; scene.traverse(o => { caches.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+    const v = vitrines.map(m => m.count); vitrines.forEach(m => { m.count = 1; }); taches.count = 1; renderer.shadowMap.needsUpdate = true;
+    try { await Promise.race([renderer.compileAsync(scene, cam), new Promise(f => setTimeout(f, 6000))]); } catch {}
+    renderer.render(scene, cam); const gl = renderer.getContext(); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4)); /* attend la fin du travail graphique */
+    caches.forEach(([o, a, b]) => { o.visible = a; o.frustumCulled = b; }); vitrines.forEach((m, i) => { m.count = v[i]; }); soleilVu = -9;
+  }
+
+  return { rendu, taille, etat, chauffe, souris, renderer, logiciel, get niveau() { return niveau; },
+    allege(n = 1) { if (niveau >= BUDGET.length - 1) return false; niveau = min(BUDGET.length - 1, niveau + n); taille(W.w, W.h); return true; } };
 }

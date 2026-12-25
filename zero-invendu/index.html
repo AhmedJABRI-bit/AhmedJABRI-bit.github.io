@@ -26,7 +26,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 .tools svg{width:20px;height:20px}.sun{display:none}:root.dk .sun{display:block}:root.dk .moon{display:none}
 .haut{position:sticky;top:0;z-index:20;background:var(--bg)}
 /* La scène : collée à l'écran pendant que le défilement fait avancer l'heure */
-.film{height:1250vh;position:relative}
+.film{height:950vh;position:relative}
 .scene{position:sticky;top:64px;height:calc(100vh - 64px);height:calc(100svh - 64px);overflow:hidden;background:linear-gradient(#2b3f8c,#8b7fb8 45%,#ffb27a 78%,#5d626e 78%);color:#fff}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s}
 .prete canvas{opacity:1}
@@ -142,10 +142,10 @@ const textes=[...document.querySelectorAll('[data-de]')].map(el=>({el,de:+el.dat
 const doux=matchMedia('(prefers-reduced-motion: reduce)').matches;
 textes[0].el.classList.add('vu');
 try{
-  const {creerScene,FIN}=await import('./scene.js');
+  const {creerScene,FIN}=await import('./scene.js?v=2');
   const S=creerScene($('toile'),{reduit:doux});
   const cible=()=>{const r=film.getBoundingClientRect(),d=r.height-scene.offsetHeight;return Math.min(1,Math.max(0,(64-r.top)/d))*FIN};
-  let b=cible(),avant=performance.now(),t=0,visible=true,lent=0,vus=0,sale=true,dernier='';
+  let b=cible(),avant=performance.now(),t=0,visible=true,sale=true,dernier='',durees=[];
   const taille=()=>{S.taille(scene.clientWidth,scene.clientHeight);sale=true};
   new ResizeObserver(taille).observe(scene);taille();
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){S.souris.x=e.clientX/innerWidth*2-1;S.souris.y=e.clientY/innerHeight*2-1}},{passive:true});
@@ -155,22 +155,21 @@ try{
     hud.classList.toggle('vu',b>.95);
     for(const x of textes)x.el.classList.toggle('vu',b>=x.de&&b<x.a);
   };
-  let boucle=0;
+  let boucle=0,pret=false;
   const image=n=>{
     boucle=0;if(!visible||document.hidden)return;
-    const dt=Math.min(.1,(n-avant)/1000),but=cible();avant=n;t+=dt;
-    b=doux?but:b+(but-b)*(1-Math.exp(-dt*5.5));if(Math.abs(but-b)<.0004)b=but;
+    const brut=n-avant,dt=Math.min(.1,brut/1000),but=cible();avant=n;t+=dt;
+    b=doux?but:b+(but-b)*(1-Math.exp(-dt*9));if(Math.abs(but-b)<.0004)b=but;
     if(!doux||sale||b!==image.b){sale=false;image.b=b;affiche(S.rendu(b,t,dt),b)}
-    /* appareil trop lent : on baisse la finesse de l'image */
-    if(vus++>20){lent=dt>.034?lent+1:Math.max(0,lent-.5);if(lent>24){lent=0;S.baisse()}}
+    /* image trop lente (médiane sur 12 images) : on calcule moins de pixels, sans toucher à l'histoire */
+    durees.push(brut);if(durees.length===12){const m=durees.sort((x,y)=>x-y)[6];durees=[];if(m>21&&m<400)S.allege(m>40?2:1)}
     boucle=requestAnimationFrame(image);
   };
-  const relance=()=>{if(!boucle){avant=performance.now();boucle=requestAnimationFrame(image)}};
+  const relance=()=>{if(pret&&!boucle){avant=performance.now();durees=[];boucle=requestAnimationFrame(image)}};
   new IntersectionObserver(e=>{visible=e[0].isIntersecting;relance()}).observe(film);
   document.addEventListener('visibilitychange',relance);
-  S.pret.then(()=>{sale=true});
   $('toile').addEventListener('webglcontextlost',()=>document.documentElement.classList.add('sans3d'));
-  relance();scene.classList.add('prete');
+  await S.chauffe();pret=true;sale=true;relance();scene.classList.add('prete');
 }catch(e){console.warn('Animation 3D indisponible',e);document.documentElement.classList.add('sans3d')}
 </script>
 </body>
