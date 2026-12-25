@@ -480,10 +480,11 @@ function observe(){document.querySelectorAll('.rv:not(.in)').forEach(el=>io.obse
 
 /* Projets : la section se fige, les étiquettes glissent, puis la page reprend (ordinateur et téléphone) */
 const sec=$('projets'),pin=$('pin'),rail=$('rail');
-let hsOn=false,hsDist=0,arrets=[];
+const COURSE=.55; /* défilement nécessaire pour 1 px de glissement : plus petit = plus rapide */
+let hsOn=false,hsDist=0,hsX=0,hsBut=0,hsT=0,hsAnim=0;
 const tropHaut=l=>l.scrollHeight>l.clientHeight+1,deborde=()=>[...rail.children].some(tropHaut);
 function setupHS(){
-  rail.style.transform='';sec.style.height='';sec.classList.remove('sanslead');
+  rail.style.transform='';hsX=0;sec.style.height='';sec.classList.remove('sanslead');
   for(const l of rail.children)l.classList.remove('petit','sanspied');
   hsOn=PROJECTS.length>1&&!reduce;
   sec.classList.toggle('hs',hsOn);
@@ -494,73 +495,22 @@ function setupHS(){
   for(const c of ['petit','sanspied'])for(const l of rail.children)if(tropHaut(l))l.classList.add(c);
   if(deborde()){hsOn=false;sec.classList.remove('hs','sanslead');return}
   hsDist=Math.max(0,rail.lastElementChild.getBoundingClientRect().right-rail.getBoundingClientRect().left-rail.clientWidth);
-  sec.style.height=(pin.offsetHeight+hsDist)+'px';
-  /* arrêts : défilement qui place chaque étiquette au centre */
-  const R=rail.getBoundingClientRect(),m=R.left+rail.clientWidth/2;
-  arrets=[...new Set([...rail.children].map(l=>{const q=l.getBoundingClientRect();return Math.round(Math.min(hsDist,Math.max(0,(q.left+q.right)/2-m)))}))];
+  sec.style.height=(pin.offsetHeight+hsDist*COURSE)+'px';
 }
 /* au clavier : amener à l'écran l'étiquette qui reçoit le focus */
 rail.addEventListener('focusin',e=>{
   if(!hsOn||!e.target.matches(':focus-visible'))return;
   pin.scrollLeft=0;const l=e.target.closest('.label'),x=l.getBoundingClientRect().left-rail.getBoundingClientRect().left;
-  scrollTo({top:sec.offsetTop+Math.min(hsDist,x)});
+  scrollTo({top:sec.offsetTop+Math.min(hsDist,x)*COURSE});
 });
 
-/* Dès que le doigt se lève, l'étiquette part se centrer, à la vitesse du geste. Doigt et molette seulement :
-   le clavier, la barre de défilement et les liens du menu gardent leur position exacte. */
-let doigt=false,geste=false,seuil=.3,repos=0,glisse=0;
-let depart=0,derniere=0;            /* derniere : position avant le geste, car « wheel » peut arriver page déjà déplacée */
-let traces=[],vPage=0,tPage=0;      /* derniers points du doigt ; vitesse de la page (px/ms) */
-const stopGlisse=()=>{cancelAnimationFrame(glisse);glisse=0};
-const libre=()=>!geste||doigt||glisse||!hsOn||!hsDist||(window.visualViewport&&visualViewport.scale>1.01);
-function centre(v=0){
-  if(libre())return;
-  const haut=sec.offsetTop,y=scrollY-haut,d=depart-haut;
-  if(y<=0||y>=hsDist)return;        /* on entre dans la section ou on en sort : la page reste libre */
-  const vise=y+v*420;               /* où l'élan s'arrêterait */
-  if(vise<0||vise>hsDist)return;    /* élan qui quitte la section : on le laisse faire */
-  let i=0;while(i<arrets.length-2&&arrets[i+1]<=y)i++;
-  const a=arrets[i],b=arrets[i+1],f=(y-a)/(b-a);let but;
-  if(Math.abs(v)>.18){              /* élan : l'étiquette visée, au moins la suivante dans le sens du geste */
-    but=arrets.reduce((m,x)=>Math.abs(x-vise)<Math.abs(m-vise)?x:m);
-    if(v>0&&but<b)but=b;if(v<0&&but>a)but=a;
-  }else if(d>=a-2&&d<=b+2&&y!==d)but=y>d?(f>seuil?b:a):(f<1-seuil?a:b);
-  else but=f<.5?a:b;
-  geste=false;clearTimeout(repos);
-  const A=scrollY-haut-but;if(Math.abs(A)<.5)return;
-  if(v*A>0)v=0;
-  const w=Math.max(.013,Math.abs(v/A)),B=v+w*A;let t0=performance.now(),pose=scrollY;
-  const pas=()=>{
-    /* si l'élan du téléphone continue malgré tout, on le laisse finir au lieu de lutter contre lui */
-    if(Math.abs(scrollY-pose)>3){glisse=0;geste=true;attend();return}
-    const t=performance.now()-t0,e=(A+B*t)*Math.exp(-w*t),fini=Math.abs(e)<.5;
-    scrollTo({top:haut+but+(fini?0:e),behavior:'instant'});pose=scrollY;
-    glisse=fini?0:requestAnimationFrame(pas);
-  };
-  glisse=requestAnimationFrame(pas);
+/* Le rail suit le défilement en continu, sans arrêt ; un très léger lissage efface les à-coups */
+function glisseRail(t){
+  const dt=Math.max(8,Math.min(50,t-hsT));hsT=t;
+  hsX+=(hsBut-hsX)*(1-Math.exp(-dt/45));if(Math.abs(hsBut-hsX)<.3)hsX=hsBut;
+  rail.style.transform=`translate3d(${-hsX}px,0,0)`;
+  hsAnim=hsOn&&hsX!==hsBut?requestAnimationFrame(glisseRail):0;
 }
-const attend=()=>{clearTimeout(repos);if(geste&&!doigt)repos=setTimeout(centre,90)};
-const debut=()=>{stopGlisse();if(!geste){geste=true;depart=derniere}};
-const point=e=>{const t=e.timeStamp;traces.push([t,e.touches[0].clientY]);while(t-traces[0][0]>90)traces.shift()};
-addEventListener('touchstart',e=>{doigt=true;clearTimeout(repos);geste=false;seuil=.3;debut();traces=[];point(e)},{passive:true});
-addEventListener('touchmove',e=>{if(e.touches.length===1)point(e);else traces=[]},{passive:true});
-for(const n of ['touchend','touchcancel'])addEventListener(n,e=>{
-  doigt=e.touches.length>0;if(doigt)return;
-  const t=e.timeStamp,p=traces[0],q=traces.at(-1);
-  const v=p&&q&&q[0]-p[0]>8&&t-q[0]<60?(p[1]-q[1])/(q[0]-p[0]):performance.now()-tPage<50?vPage:0; /* Android espace les points du doigt : on prend alors la vitesse de la page */
-  centre(v);attend();
-},{passive:true});
-addEventListener('wheel',e=>{if(!e.ctrlKey){seuil=.12;traces=[];debut();attend()}},{passive:true});
-addEventListener('scroll',()=>{
-  const t=performance.now(),dt=t-tPage,y=scrollY;
-  if(dt>4){const v=dt<60?(y-derniere)/dt:0,ralentit=Math.abs(v)<Math.abs(vPage);vPage=v;tPage=t;
-    derniere=y;
-    /* élan venu d'en dehors de la section : on prend le relais dès qu'il ralentit, sans attendre l'arrêt */
-    if(!glisse&&traces.length&&ralentit&&v&&Math.abs(v)<.35)centre(v)}
-  else derniere=y;
-  if(!glisse)attend();
-},{passive:true});
-for(const n of ['keydown','mousedown'])addEventListener(n,()=>{stopGlisse();geste=false;clearTimeout(repos)});
 
 /* La route */
 const svg=$('route'),bgp=$('bgp'),fgp=$('fgp'),dots=$('dots'),pkg=$('pkg');
@@ -601,7 +551,7 @@ function frame(){
     const o=y*.35;r1.style.transform=`translateX(${-(o%(r1.scrollWidth/3))}px)`;r2.style.transform=`translateX(${(o%(r2.scrollWidth/3))-r2.scrollWidth/3}px)`;
   }
   /* projets horizontaux */
-  if(hsOn&&hsDist){const p=Math.min(1,Math.max(0,(y-sec.offsetTop)/hsDist));rail.style.transform=`translateX(${-p*hsDist}px)`}
+  if(hsOn&&hsDist){hsBut=Math.min(hsDist,Math.max(0,(y-sec.offsetTop)/COURSE));if(!hsAnim&&hsBut!==hsX){hsT=performance.now();hsAnim=requestAnimationFrame(glisseRail)}}
   /* menu actif */
   let cur='';secs.forEach(s=>{if(s.offsetTop<=y+vh*.4)cur=s.id});
   navA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));
@@ -622,7 +572,7 @@ function glide(){
   if(curL!==tgtL||Math.abs(tilt)>.05)ease=requestAnimationFrame(glide);
 }
 const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}};
-function layout(){stopGlisse();const y=scrollY;setupHS();if(scrollY!==y)scrollTo({top:y,behavior:'instant'});build();frame()}
+function layout(){const y=scrollY;setupHS();if(scrollY!==y)scrollTo({top:y,behavior:'instant'});build();frame();if(hsOn){hsX=hsBut;rail.style.transform=`translate3d(${-hsX}px,0,0)`}}
 addEventListener('scroll',req,{passive:true});
 let rt;let largeur=innerWidth;const tactile=matchMedia('(pointer: coarse)').matches;
 addEventListener('resize',()=>{
