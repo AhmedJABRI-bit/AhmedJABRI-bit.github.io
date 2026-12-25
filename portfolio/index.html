@@ -6,6 +6,13 @@
 <title>Ahmed Jabri – Portfolio</title>
 <meta name="claude:search" content="Portfolio d'un élève ingénieur en génie industriel orienté supply chain et IA, pensé comme le suivi d'un colis : une route bleue se dessine au défilement et un colis la parcourt d'étape en étape jusqu'à la livraison au contact. Projets présentés comme des étiquettes d'expédition avec codes-barres, défilement horizontal, tapis roulant de compétences. Bilingue français/anglais.">
 <meta name="description" content="Ahmed Jabri – Élève ingénieur en Génie Industriel (Grenoble INP), Supply Chain & IA. Recherche un stage d'assistant ingénieur de 4 mois à partir de fin mai 2027.">
+<link rel="canonical" href="https://ahmedjabri.me/portfolio/">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://ahmedjabri.me/portfolio/">
+<meta property="og:title" content="Ahmed Jabri – Portfolio">
+<meta property="og:description" content="Élève ingénieur en Génie Industriel à Grenoble INP, supply chain. Stage de 4 mois recherché dès fin mai 2027.">
+<meta property="og:image" content="https://ahmedjabri.me/partage/accueil.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,7 +26,7 @@ body{margin:0;position:relative;background:var(--bg);color:var(--ink);font:16px/
 h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:72%;font-weight:800;line-height:.95;margin:0;letter-spacing:-.01em}
 h2{font-size:clamp(48px,8vw,112px);text-transform:uppercase;margin:6px 0 18px}
 a{color:var(--blue)}
-main{padding-left:var(--g)}
+main{padding-left:var(--g);overflow-x:clip} /* sans clip, le nom animé élargit la page et pousse le menu hors écran sur mobile */
 section{padding:96px clamp(16px,4vw,56px) 96px 0}
 .stop{margin:0;font-weight:600;color:var(--blue);font-size:15px;height:24px;display:flex;align-items:center;gap:10px}
 .stop::before{content:"";width:28px;height:2px;background:var(--blue)}
@@ -108,8 +115,7 @@ nav a:hover,nav a.on{border-color:var(--blue);color:var(--blue)}
   <div class="hero">
     <div class="photo" id="photo">
       <span class="ini">AJ</span>
-      <!-- Mets ta photo à côté de index.html sous le nom photo.jpg -->
-      <img src="AJ.png" alt="Photo d'Ahmed Jabri" onerror="this.remove()">
+      <img src="AJ.webp" width="800" height="800" alt="Photo d'Ahmed Jabri" onerror="this.remove()">
     </div>
     <h1><span class="n1" id="n1">Ahmed</span><span class="n2" id="n2">Jabri</span></h1>
     <div class="intro">
@@ -175,6 +181,7 @@ nav a:hover,nav a.on{border-color:var(--blue);color:var(--blue)}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pic svg{width:54px;height:54px}
 .label h3{font-size:clamp(26px,2.6vw,34px);text-transform:uppercase;padding:16px 16px 12px}
+.voir{align-self:flex-start;margin:0 16px 14px;font-weight:600}
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink)}
 .fields div{padding:12px 14px;border-right:1px solid var(--ink);font-size:14px;line-height:1.45}
 .fields div:last-child{border-right:0}
@@ -254,6 +261,7 @@ body.lock{overflow:hidden}
 .groups h3{font-size:22px;text-transform:uppercase;margin-bottom:12px}
 .groups div div{display:flex;flex-wrap:wrap;gap:8px}
 .groups span{font-size:14px;font-weight:600;padding:6px 12px;border:2px solid var(--ink)}
+.ou{margin:14px 0 0;font-size:14px;color:var(--mute)}.ou b{display:block;color:var(--ink)}
 .groups span:hover{background:var(--blue);border-color:var(--blue);color:#fff}
 </style>
 <section id="competences">
@@ -323,39 +331,69 @@ const ICONS={
  wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg>',
  route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7.5"/></svg>'
 };
-/* img : image du projet, dans un dossier "images" à côté de index.html (facultatif) */
-const PROJECTS=[]; /* Projets retirés : section laissée vide pour l'instant */
-/* EXPÉRIENCES – imgs : tes photos dans le dossier "images" (une photo absente est simplement masquée). */
+/* img : image du projet, dans le dossier "images" (facultatif) ; u : lien vers le projet (facultatif) */
+const PROJECTS=[
+ {code:'AJ-ATELIER-26',img:'images/atelier-101.webp',icon:'gear',u:'../atelier-production/',
+  tag:['En ligne','Live'],kind:['Projet personnel','Personal project'],
+  t:['Atelier 101 : une ligne de production à régler','Atelier 101: a production line to tune'],
+  pb:['Les outils de supply chain s\'apprennent séparément, alors qu\'une décision d\'atelier les touche tous.','Supply chain tools are taught one by one, yet a single shop-floor decision affects them all.'],
+  did:['Une ligne animée dont on règle les machines, reliée à onze outils : prévisions, stocks, MRP, TRS, ordonnancement…','An animated line with adjustable machines, linked to eleven tools: forecasting, stock, MRP, OEE, scheduling…'],
+  res:['Chaque réglage montre le goulot et recalcule les onze décisions en direct, sur huit produits d\'exemple.','Every change reveals the bottleneck and recalculates all eleven decisions live, across eight sample products.'],
+  tools:['MRP','TRS','Ordonnancement','Programmation linéaire']},
+ {code:'AJ-ZERO-27',img:'images/zero-invendu.webp',icon:'leaf',u:'../zero-invendu/',
+  tag:['En cours','In progress'],kind:['Projet personnel','Personal project'],
+  t:['Zéro Invendu : prévoir pour moins jeter','Zéro Invendu: forecast more, waste less'],
+  pb:['Les petits commerces jettent une partie de leurs invendus faute d\'outils pour anticiper leurs ventes.','Small shops throw away unsold goods because they lack tools to anticipate sales.'],
+  did:['Je propose gratuitement à des commerçants de prévoir leurs ventes pour ajuster commandes et production.','I offer shopkeepers free sales forecasts to adjust orders and production.'],
+  res:['Pilote prévu en janvier 2027. Les résultats seront publiés une fois mesurés.','Pilot planned for January 2027. Results will be published once measured.'],
+  tools:['Supply chain','IA','Excel']},
+ {code:'AJ-NEST-26',icon:'route',
+  tag:['Terminé','Done'],kind:['Cours – Recherche opérationnelle','Course – Operations research'],
+  t:['Optimisation de découpe laser (nesting)','Laser-cutting optimisation (nesting)'],
+  pb:['Des pièces mal placées sur une tôle génèrent des chutes de matière coûteuses.','Poorly placed parts on a metal sheet create costly material waste.'],
+  did:['Algorithme Python de placement des pièces (nesting) pour optimiser la découpe laser, avec carnet de bord des études de cas.','A Python placement (nesting) algorithm to optimise laser cutting, with a logbook of the case studies.'],
+  res:['Réduction des chutes de matière sur les cas étudiés.','Less material waste on the cases studied.'],
+  tools:['Python','Recherche opérationnelle','Optimisation']},
+ {code:'AJ-AIR-26',icon:'wave',
+  tag:['Terminé','Done'],kind:['Cours – Qualité','Course – Quality'],
+  t:['Qualité de l\'air : données capteurs','Air quality: sensor data'],
+  pb:['Repérer des pics de pollution dans un bâtiment à partir de mesures de capteurs.','Spotting pollution peaks in a building from sensor measurements.'],
+  did:['Analyse des données capteurs sous RStudio et détection des anomalies polluantes.','Sensor data analysis in RStudio and detection of pollution anomalies.'],
+  res:['Recommandations pour optimiser la ventilation.','Recommendations to optimise ventilation.'],
+  tools:['R','Statistiques','Amélioration continue']}
+];
+/* EXPÉRIENCES – imgs : tes photos dans le dossier "images", par exemple
+   imgs:[{src:'images/sora-1.jpg',c:['L\'atelier de production','The production floor']}] */
 const EXPS=[
- {w:['Sept. – oct. 2026','Sep – Oct 2026'],t:['Étudiant coordinateur','Student coordinator'],o:'Congrès Lambda Mu 25 (IMdR) · MINATEC, Grenoble',
+ {w:['Sept. – oct. 2026','Sep – Oct 2026'],t:['Étudiant coordinateur','Student coordinator'],o:['Congrès Lambda Mu 25 (IMdR) · MINATEC, Grenoble','Lambda Mu 25 congress (IMdR) · MINATEC, Grenoble'],
   d:['Logistique d\'un congrès de l\'Institut pour la Maîtrise des Risques, au cœur de MINATEC.','Logistics for a congress of the French Institute for Risk Management, at MINATEC.'],
   m:[['Gestion logistique de l\'événement','Managing the event logistics'],
      ['Échanges avec des experts de grands groupes industriels','Networking with experts from major industrial groups'],
      ['Suivi des conférences plénières sur l\'IA et le management des risques','Attending plenary talks on AI and risk management']],
   a:['Voir comment l\'IA transforme déjà la maîtrise des risques dans l\'industrie.','Seeing how AI is already changing risk management in industry.'],
   k:['Logistique','Coordination','IA'],
-  imgs:[{src:'images/imdr-1.jpg',c:['Congrès Lambda Mu 25','Lambda Mu 25 congress']},{src:'images/imdr-2.jpg',c:['L\'équipe d\'organisation','The organising team']}]},
- {w:['Juin – juil. 2026','June – July 2026'],t:['Stagiaire opérateur','Operator intern'],o:'Sora Tabrid · Casablanca, Maroc',
+  imgs:[]},
+ {w:['Juin – juil. 2026','June – July 2026'],t:['Stagiaire opérateur','Operator intern'],o:['Sora Tabrid · Casablanca, Maroc','Sora Tabrid · Casablanca, Morocco'],
   d:['Production et assemblage d\'unités de réfrigération sur mesure.','Production and assembly of custom refrigeration units.'],
   m:[['Fabrication, montage et contrôle qualité d\'unités de réfrigération sur mesure','Manufacturing, assembly and quality control of custom refrigeration units'],
      ['Suivi des composants et des contraintes opérationnelles de la ligne','Tracking components and operational constraints on the line'],
      ['Travail avec les équipes techniques pour la conformité des produits et la fluidité des opérations','Working with technical teams on product compliance and smooth daily operations']],
   a:['Comprendre les défis d\'une ligne de production depuis le poste de travail.','Understanding the challenges of a production line from the workstation.'],
   k:['Contrôle qualité','Production','Lean'],
-  imgs:[{src:'images/sora-1.jpg',c:['L\'atelier de production','The production floor']},{src:'images/sora-2.jpg',c:['Montage d\'une unité','Assembling a unit']}]},
- {w:['Depuis janv. 2026','Since Jan 2026'],t:['Agent d\'inventaire (CDD)','Inventory agent (fixed-term)'],o:'RGIS · Opérations logistiques · Grenoble',
+  imgs:[]},
+ {w:['Depuis janv. 2026','Since Jan 2026'],t:['Agent d\'inventaire (CDD)','Inventory agent (fixed-term)'],o:['RGIS · Opérations logistiques · Grenoble','RGIS · Logistics operations · Grenoble'],
   d:['Audits de stocks sur le terrain avec scanners numériques.','On-site stock audits with digital scanners.'],
   m:[['Réalisation d\'audits d\'inventaire sur le terrain','Carrying out on-site inventory audits'],
      ['Utilisation de scanners numériques','Using digital scanners'],
      ['Garantie de la fiabilité et de la précision des stocks','Ensuring stock reliability and accuracy']],
   a:['Un stock fiable est la base de toute décision supply chain.','Reliable stock data is the foundation of every supply chain decision.'],
   k:['Inventaire','Gestion des stocks','Rigueur'],
-  imgs:[{src:'images/rgis-1.jpg',c:['Inventaire en magasin','Store inventory']}]}
+  imgs:[]}
 ];
 const SKILLS=[
- {t:['IT & data','IT & data'],s:['Python','R','SQL','Access','Power BI','Power Apps','Power Automate']},
- {t:['Outils métier','Business tools'],s:['SAP','Excel avancé','MS Project','FlexSim','SimaPro']},
- {t:['Méthodes','Methods'],s:['Lean','VSM','5S','SMED','Kanban','MRP','PIC','PDP','Recherche opérationnelle']},
+ {t:['IT & data','IT & data'],s:['Python','R','SQL','Access','Power BI','Power Apps','Power Automate'],p:['Python : découpe laser · R : capteurs de qualité de l\'air · SQL et Access : base de données logistique','Python: laser cutting · R: air-quality sensors · SQL and Access: logistics database']},
+ {t:['Outils métier','Business tools'],s:['SAP','Excel avancé','MS Project','FlexSim','SimaPro'],p:['FlexSim : simulation de flux Kanban · Excel : tableaux de bord · MS Project : diagrammes de Gantt','FlexSim: Kanban flow simulation · Excel: dashboards · MS Project: Gantt charts']},
+ {t:['Méthodes','Methods'],s:['Lean','VSM','5S','SMED','Kanban','MRP','PIC','PDP','Recherche opérationnelle'],p:['PIC, PDP, MRP et Kanban : gestion de production simulée · Recherche opérationnelle : découpe laser','PIC, PDP, MRP and Kanban: simulated production planning · Operations research: laser cutting']},
  {t:['Conception','Design'],s:['Creo','SolidWorks']}
 ];
 const CERTS=[
@@ -363,7 +401,7 @@ const CERTS=[
 ];
 /* ====== fin du contenu ====== */
 
-const EN={'Excel avancé':'Advanced Excel','Contrôle qualité':'Quality control','Production':'Production','Gestion des stocks':'Inventory management','Inventaire':'Stocktaking','Logistique':'Logistics','Amélioration continue':'Continuous improvement','Recherche opérationnelle':'Operations research','Optimisation':'Optimisation','Simulation Monte Carlo':'Monte Carlo simulation','Statistiques':'Statistics','IA appliquée aux opérations':'AI for operations','Travail en équipe':'Teamwork','Rigueur':'Rigour','Coordination':'Coordination','IA':'AI','Analyse de données':'Data analysis','Conception d\'IHM':'UI design','Poster scientifique':'Scientific poster','Programmation linéaire':'Linear programming','Modélisation':'Modelling','Excel / Solveur':'Excel / Solver'};
+const EN={'Excel avancé':'Advanced Excel','Contrôle qualité':'Quality control','Production':'Production','Gestion des stocks':'Inventory management','Inventaire':'Stocktaking','Logistique':'Logistics','Amélioration continue':'Continuous improvement','Recherche opérationnelle':'Operations research','Optimisation':'Optimisation','Simulation Monte Carlo':'Monte Carlo simulation','Statistiques':'Statistics','IA appliquée aux opérations':'AI for operations','Travail en équipe':'Teamwork','Rigueur':'Rigour','Coordination':'Coordination','IA':'AI','TRS':'OEE','Ordonnancement':'Scheduling','Analyse de données':'Data analysis','Conception d\'IHM':'UI design','Poster scientifique':'Scientific poster','Programmation linéaire':'Linear programming','Modélisation':'Modelling','Excel / Solveur':'Excel / Solver'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -382,15 +420,15 @@ function render(){
   if(PROJECTS.length)$('rail').innerHTML=PROJECTS.map(p=>`
    <article class="label">
     <div class="lt"><span>${esc(p.kind[L])}</span><b>${esc(p.tag[L])}</b></div>
-    <div class="pic">${ICONS[p.icon]}<img src="${esc(p.img)}" alt="" onerror="this.remove()"></div>
-    <h3>${esc(p.t[L])}</h3>
+    <div class="pic">${ICONS[p.icon]}${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>
+    <h3>${esc(p.t[L])}</h3>${p.u?`<a class="voir" href="${esc(p.u)}">${L?'Open the project (in French)':'Ouvrir le projet'} →</a>`:''}
     <div class="fields"><div><span>${F[0][L]}</span>${esc(p.pb[L])}</div><div><span>${F[1][L]}</span>${esc(p.did[L])}</div><div><span>${F[2][L]}</span>${esc(p.res[L])}</div></div>
     <div class="lb"><div class="chips">${p.tools.map(t=>`<span>${esc(tr(t))}</span>`).join('')}</div><div class="bc">${barcode(p.code)}${esc(p.code)}</div></div>
    </article>`).join('');
   $('xpList').innerHTML=EXPS.map((e,i)=>`
-   <li class="rv"><button class="xb" data-i="${i}"><div class="w">${esc(e.w[L])}</div><div><h3>${esc(e.t[L])}</h3><p class="o">${esc(e.o)}</p><p class="d">${esc(e.d[L])}</p><span class="more">${L?'See details':'Voir le détail'}</span></div><span class="go" aria-hidden="true">→</span></button></li>`).join('');
+   <li class="rv"><button class="xb" data-i="${i}"><div class="w">${esc(e.w[L])}</div><div><h3>${esc(e.t[L])}</h3><p class="o">${esc(e.o[L])}</p><p class="d">${esc(e.d[L])}</p><span class="more">${L?'See details':'Voir le détail'}</span></div><span class="go" aria-hidden="true">→</span></button></li>`).join('');
   if(cur>=0)fill(cur);
-  $('skList').innerHTML=SKILLS.map(g=>`<div class="rv"><h3>${esc(g.t[L])}</h3><div>${g.s.map(s=>`<span>${esc(tr(s))}</span>`).join('')}</div></div>`).join('');
+  $('skList').innerHTML=SKILLS.map(g=>`<div class="rv"><h3>${esc(g.t[L])}</h3><div>${g.s.map(s=>`<span>${esc(tr(s))}</span>`).join('')}</div>${g.p?`<p class="ou"><b>${L?'Used for':'Où je m\'en suis servi'}</b>${esc(g.p[L])}</p>`:''}</div>`).join('');
   const all=SKILLS.flatMap(g=>g.s).map(tr), half=Math.ceil(all.length/2);
   const row=a=>{const h=a.map(s=>`<span>${esc(s)}</span>`).join('');return h+h+h};
   $('r1').innerHTML=row(all.slice(0,half));$('r2').innerHTML=row(all.slice(half));
@@ -495,7 +533,7 @@ const H=[['Missions','Missions'],['Ce que j\'ai appris','What I learned'],['Comp
 function fill(i){
   const e=EXPS[i];
   $('dN').textContent=(L?'Stopover ':'Escale ')+(i+1)+' / '+EXPS.length;
-  $('dB').innerHTML=`<div class="w">${esc(e.w[L])}</div><h3 id="dT">${esc(e.t[L])}</h3><p class="o">${esc(e.o)}</p>
+  $('dB').innerHTML=`<div class="w">${esc(e.w[L])}</div><h3 id="dT">${esc(e.t[L])}</h3><p class="o">${esc(e.o[L])}</p>
    <div class="gal">${(e.imgs||[]).map(g=>`<figure><img src="${esc(g.src)}" alt="${esc(g.c[L])}" onerror="this.closest('figure').remove()"><figcaption>${esc(g.c[L])}</figcaption></figure>`).join('')}</div>
    <p class="lead2">${esc(e.d[L])}</p>
    <h4>${H[0][L]}</h4><ul>${e.m.map(x=>`<li>${esc(x[L])}</li>`).join('')}</ul>
