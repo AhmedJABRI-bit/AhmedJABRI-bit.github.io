@@ -34,7 +34,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 .tools svg{width:20px;height:20px}.sun{display:none}:root.dk .sun{display:block}:root.dk .moon{display:none}
 .haut{position:sticky;top:0;z-index:20;background:var(--bg)}
 /* Le film : collé à l'écran, le défilement choisit l'image à montrer */
-.film{height:1150vh;position:relative}
+.film{height:900vh;position:relative}
 .scene{position:sticky;top:64px;height:calc(100vh - 64px);height:calc(100svh - 64px);overflow:hidden;color:#fff}
 .cadre{position:absolute;inset:0;overflow:hidden;background:#1a1626;transform-origin:50% 46%;will-change:transform}
 .cadre img,.cadre canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
@@ -155,45 +155,70 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 }
 </script>
 <script type="module">
-/* Film piloté par le défilement. Les images sont calculées à l'avance (voir atelier/), rangées en paquets
-   du plus grossier au plus fin : on peut défiler dès le premier paquet, les suivants ajoutent des images. */
-const VERSION=1; /* à augmenter quand les images du film changent */
+/* Film piloté par le défilement. Les images sont calculées à l'avance (voir atelier/) et rangées en paquets :
+   d'abord une image sur 8 pour tout le film, puis toutes les images, tronçon par tronçon, autour de l'endroit regardé.
+   Entre deux images, la page les fond l'une dans l'autre : le mouvement avance à chaque rafraîchissement de l'écran. */
+const VERSION=2; /* à augmenter quand les images du film changent */
 const $=id=>document.getElementById(id),film=$('film'),scene=$('scene'),cadre=$('cadre'),toile=$('toile'),hud=document.querySelector('.hud');
 const doux=matchMedia('(prefers-reduced-motion: reduce)').matches,borne=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const textes=[...document.querySelectorAll('[data-de]')].map(el=>({el,de:+el.dataset.de,a:+el.dataset.a,o:-1}));
 try{
   const infos=await(await fetch('film/film.json?v='+VERSION)).json(),{fin:FIN,etats}=infos;
   const V=infos[innerWidth<innerHeight?'m':'d'],N=V.n,g=toile.getContext('2d',{alpha:false}),SORTIE=.55;
-  const blobs=new Array(N),pretes=new Map(),encours=new Set(),marge=V.w<1000?7:11;
-  let b=0,avant=0,boucle=0,montree=-1,sens=1,dernier='',cw=0,ch=0;
+  const blobs=new Array(N),pretes=new Map(),encours=new Set(),RESERVE=V.w<1000?16:26;
+  let b=0,avant=0,boucle=0,place=0,montree=-1,sens=1,vitesse=0,dernier='',cw=0,ch=0;
 
-  /* — chargement — */
-  const eco=navigator.connection?.saveData;
-  (async()=>{for(const p of eco?V.paquets.slice(0,2):V.paquets){
-    const r=(await fetch('film/'+p.f+'?v='+VERSION)).body.getReader();let bouts=[],taille=0,k=0;
+  /* — chargement : le paquet 0, puis les tronçons proches de l'endroit regardé, deux à la fois — */
+  const eco=navigator.connection?.saveData,pris=new Set();let enligne=0;
+  async function lit(p){
+    const rep=await fetch('film/'+p.f+'?v='+VERSION);if(!rep.ok)throw new Error(p.f);
+    const r=rep.body.getReader();let bouts=[],taille=0,k=0;
     for(;;){const{done,value}=await r.read();if(value){bouts.push(value);taille+=value.length}
-      if(k<p.i.length&&taille>=p.t[k]){let tout=new Uint8Array(taille),o=0;for(const x of bouts){tout.set(x,o);o+=x.length}
+      if(k<p.i.length&&taille>=p.t[k]){const tout=new Uint8Array(taille);let o=0;for(const x of bouts){tout.set(x,o);o+=x.length}
         o=0;while(k<p.i.length&&taille-o>=p.t[k]){blobs[p.i[k]]=new Blob([tout.subarray(o,o+p.t[k])],{type:'image/webp'});o+=p.t[k];k++}
         bouts=[tout.slice(o)];taille-=o;relance()}
-      if(done)break}}})().catch(e=>console.warn('Film incomplet',e));
-
-  /* — décodage : seulement les images voisines, hors du fil principal — */
-  const proche=i=>{for(let d=0;d<N;d++){if(blobs[i+sens*d])return i+sens*d;if(blobs[i-sens*d])return i-sens*d}return-1};
-  function prepare(i){
-    for(const[k,im]of pretes)if(Math.abs(k-i)>marge+3&&k!==montree){im.close();pretes.delete(k)}
-    const veut=[proche(i)];for(let d=1;d<=marge;d++){veut.push(i+sens*d);if(d<=3)veut.push(i-sens*d)}
-    for(const k of veut){if(encours.size>=4)break;if(k<0||k>=N||!blobs[k]||pretes.has(k)||encours.has(k))continue;
-      encours.add(k);createImageBitmap(blobs[k]).then(im=>{encours.delete(k);pretes.set(k,im);relance()},()=>{encours.delete(k);blobs[k]=undefined})}
+      if(done)break}
   }
-  function dessine(i){
-    let m=-1;for(const k of pretes.keys())if(m<0||Math.abs(k-i)<Math.abs(m-i))m=k;
-    if(m<0||m===montree)return;montree=m;
-    g.drawImage(pretes.get(m),(V.w-cw)/2,(V.h-ch)*.55,cw,ch,0,0,cw,ch);
+  function charge(i){
+    if(!pris.size){pris.add(0);enligne=2;lit(V.paquets[0]).catch(e=>console.warn('Film incomplet',e)).then(()=>{enligne=0;relance()});return}
+    if(eco)return;
+    const ici=Math.min(V.paquets.length-1,1+Math.floor(i/V.troncon));
+    for(const d of[0,1,-1,2,3]){const k=ici+d;if(enligne>=2)return;if(k<1||k>=V.paquets.length||pris.has(k))continue;
+      pris.add(k);enligne++;lit(V.paquets[k]).catch(()=>setTimeout(()=>{pris.delete(k);relance()},3000)).then(()=>{enligne--;relance()})}
+  }
+
+  /* — décodage : dans des fils séparés. Sur Safari et Firefox, createImageBitmap(blob) bloque la page s'il est appelé ici. — */
+  const surplace=async blob=>{const im=new Image(),u=URL.createObjectURL(blob);im.src=u;try{await im.decode();return await createImageBitmap(im)}finally{URL.revokeObjectURL(u)}};
+  const attente=new Map(),fils=[];
+  const secours=()=>{fils.splice(0).forEach(f=>f.terminate());for(const[k,x]of attente){attente.delete(k);surplace(x.blob).then(x.oui,x.non)}};
+  try{const u=URL.createObjectURL(new Blob(['onmessage=async e=>{const{k,blob}=e.data;try{const im=await createImageBitmap(blob);postMessage({k,im},[im])}catch(x){postMessage({k})}}'],{type:'text/javascript'}));
+    for(let n=0;n<2;n++){const f=new Worker(u);f.onmessage=({data:{k,im}})=>{const x=attente.get(k);attente.delete(k);if(!x)im?.close();else if(im)x.oui(im);else surplace(x.blob).then(x.oui,x.non)};f.onerror=secours;fils.push(f)}
+  }catch(e){fils.length=0}
+  const decode=(k,blob)=>fils.length?new Promise((oui,non)=>{attente.set(k,{oui,non,blob});fils[k%fils.length].postMessage({k,blob})}):surplace(blob);
+
+  /* À vitesse normale on prépare toutes les images voisines ; plus vite, une sur 2, 4 ou 8, pour ne jamais prendre de retard */
+  const cherche=(k,pas,max)=>{for(let n=0;n<=max;n++,k+=pas)if(blobs[k])return k;return-1};
+  function prepare(p){
+    const saut=Math.min(8,2**Math.max(0,Math.round(Math.log2(Math.abs(vitesse)||1)))),bas=Math.floor(p),veut=[cherche(bas,-1,N),cherche(Math.ceil(p),1,N)];
+    for(let n=1;n<=RESERVE-6;n++){veut.push(sens>0?(Math.floor(bas/saut)+n)*saut:(Math.ceil(bas/saut)-n)*saut);if(n<=2)veut.push(bas-sens*n)}
+    if(pretes.size>RESERVE){const loin=[...pretes.keys()].map(k=>[veut.includes(k)?-1:Math.abs(k-p),k]).sort((x,y)=>y[0]-x[0]);
+      for(const[d,k]of loin){if(pretes.size<=RESERVE||d<0)break;pretes.get(k).close();pretes.delete(k)}}
+    for(const k of veut){if(encours.size>=4)break;if(k<0||k>=N||!blobs[k]||pretes.has(k)||encours.has(k))continue;
+      encours.add(k);decode(k,blobs[k]).then(im=>{encours.delete(k);pretes.set(k,im);relance()},()=>{encours.delete(k);blobs[k]=undefined;relance()})}
+  }
+  const pose=(k,a)=>{g.globalAlpha=a;g.drawImage(pretes.get(k),(V.w-cw)/2,(V.h-ch)*.55,cw,ch,0,0,cw,ch)};
+  function dessine(p){
+    let bas=-1,haut=N;for(const k of pretes.keys()){if(k<=p&&k>bas)bas=k;if(k>=p&&k<haut)haut=k}
+    if(bas<0&&haut===N)return;
+    if(bas<0)bas=haut;else if(haut===N)haut=bas;else if(haut-bas>12||Math.abs(vitesse)>2.5)bas=haut=p-bas<haut-p?bas:haut;
+    const f=haut>bas?(p-bas)/(haut-bas):0,m=bas+f*(haut-bas);
+    if(Math.abs(m-montree)<.02&&(f||m===montree))return;montree=m;
+    pose(bas,1);if(f>.01)pose(haut,f);
   }
   function taille(){const w=scene.clientWidth,h=scene.clientHeight,e=Math.max(w/V.w,h/V.h);cw=Math.round(w/e);ch=Math.round(h/e);if(toile.width!==cw||toile.height!==ch){toile.width=cw;toile.height=ch;montree=-1}relance()}
 
   /* — textes, horloge, cadre — */
-  function habille(b,i){
+  function habille(b){
     for(const x of textes){const e=.13,o=borne(Math.min(x.de<0?1:(b-x.de)/e,(x.a-b)/e));if(o===x.o)continue;x.o=o;
       const s=x.el.style;s.opacity=o;s.visibility=o?'visible':'hidden';s.transform=doux?'none':`translate3d(0,${((b<(x.de+Math.min(x.a,FIN))/2?1:-1)*(1-o)*34).toFixed(1)}px,0)`}
     const[mn,inv]=etats[Math.round(borne(b/FIN)*(etats.length-1))],h=String(Math.floor(mn/60)).padStart(2,'0')+':'+String(mn%60).padStart(2,'0'),cle=h+inv;
@@ -223,17 +248,19 @@ try{
       v('nappe',.9);v('jour',Math.cos(nuit*Math.PI/2));v('nuit',Math.sin(nuit*Math.PI/2));v('pluie',b>=7?.16*pas(h,10.4,11.6)*(1-pas(h,13.8,15)):0);
       filtre.frequency.setTargetAtTime(b>6.12&&b<6.95?620:18000,t,.12)}};
   })();
-  const cible=()=>{const r=film.getBoundingClientRect(),d=r.height-scene.offsetHeight;return borne((64-r.top)/d)*(FIN+SORTIE)};
+  /* L'arrivée tombe toujours pile sur une image : à l'arrêt, elle est nette */
+  const cible=()=>{const r=film.getBoundingClientRect(),d=r.height-scene.offsetHeight,x=borne((64-r.top)/d)*(FIN+SORTIE);return x<FIN?Math.round(x/FIN*(N-1))/(N-1)*FIN:x};
   function image(t){
     boucle=0;const dt=Math.min(.05,(t-avant)/1000)||.016,but=cible(),ecart=but-b;avant=t;
     if(Math.abs(ecart)>.0005)sens=ecart>0?1:-1;
     b=doux||Math.abs(ecart)<.002?but:b+ecart*(1-Math.exp(-dt*10));
-    const i=Math.round(borne(b/FIN)*(N-1));prepare(i);dessine(i);habille(b,i);son.suit(b);
+    const p=borne(b/FIN)*(N-1);vitesse+=((p-place)*.0167/dt-vitesse)*.4;place=p;
+    charge(p);prepare(p);dessine(p);habille(b);son.suit(b);
     if(b!==but)relance();
   }
   function relance(){if(!boucle)boucle=requestAnimationFrame(image)}
   b=cible();new ResizeObserver(taille).observe(scene);taille();addEventListener('scroll',relance,{passive:true});
-  window.__film={son,get montree(){return montree},get voulue(){return Math.round(borne(b/FIN)*(N-1))},get charge(){return blobs.filter(Boolean).length}};
+  window.__film={son,N,fils,get montree(){return montree},get voulue(){return borne(b/FIN)*(N-1)},get charge(){return blobs.filter(Boolean).length}};
 }catch(e){console.warn('Film indisponible',e);document.documentElement.classList.add('sansfilm')}
 </script>
 </body>
