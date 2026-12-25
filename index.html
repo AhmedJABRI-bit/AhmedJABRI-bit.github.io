@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/lenis.css">
 <style>
 /* Idée : une bibliothèque. Chaque projet est un livre sur l'étagère ; on le tire pour l'ouvrir. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#090b12);--ink:light-dark(#0c0e14,#eef1fa);--mute:light-dark(#5a6275,#98a2bb);--soft:light-dark(#e9ecf5,#1a1f30);--blue:light-dark(#2340ff,#6f86ff)}
@@ -68,6 +69,7 @@ h1 span{color:var(--blue)}
 .intro{font-size:18px;color:var(--mute);max-width:560px;margin:0}
 .shelf{display:flex;align-items:flex-end;gap:clamp(8px,1.6vw,18px);padding:90px 4px 0;min-height:460px;overflow-x:auto;scrollbar-width:none}
 .shelf::-webkit-scrollbar{display:none}
+.shelf{transform-origin:50% 100%}
 .plank{height:16px;background:var(--ink);margin-top:-1px}
 .plank+.lip{height:10px;background:linear-gradient(var(--soft),transparent)}
 .book{flex:none;position:relative;width:var(--w);height:var(--h);background:var(--c);color:var(--t);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0 14px;border-radius:3px 3px 0 0;transform:translateY(110%);opacity:0;transition:transform .9s cubic-bezier(.2,.9,.2,1),opacity .6s,box-shadow .3s}
@@ -118,6 +120,11 @@ footer{border-top:2px solid var(--ink);padding:22px 0;color:var(--mute);font-siz
 </section>
 <footer><div class="wrap">© <span id="yr">2026</span> Ahmed Jabri · <a href="mailto:ahmed.jabex@gmail.com">ahmed.jabex@gmail.com</a></div></footer>
 
+<!-- Animations : GSAP 3.15.1 (gsap.com/standard-license) et Lenis 1.3.32 (MIT), copiés dans vendor/ -->
+<script src="/vendor/gsap.min.js"></script>
+<script src="/vendor/ScrollTrigger.min.js"></script>
+<script src="/vendor/SplitText.min.js"></script>
+<script src="/vendor/lenis.min.js"></script>
 <script>
 {
 /* ====== LES PROJETS : ajoute un livre en copiant une ligne ======
@@ -153,8 +160,36 @@ function langue(){
 lb.addEventListener('click',()=>{L=1-L;try{localStorage.setItem('lang',L?'en':'fr')}catch(e){}langue()});
 langue();
 
-/* Les livres glissent sur l'étagère au chargement */
-requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector('.top').classList.add('in')));
+/* Les livres montent sur l'étagère */
+const poser=()=>document.querySelector('.top').classList.add('in');
+
+/* Animations. Sans elles (réglage « réduire les animations » ou fichiers absents), tout s'affiche directement. */
+if(window.gsap&&window.ScrollTrigger&&window.SplitText&&window.Lenis&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  gsap.registerPlugin(ScrollTrigger,SplitText);
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
+    const lenis=new Lenis({autoRaf:true});
+    lenis.on('scroll',ScrollTrigger.update);
+
+    /* Le nom monte lettre par lettre, sauf si la page a mis longtemps à charger : il est alors déjà lu */
+    if(performance.now()<1500){
+      const nom=SplitText.create('h1',{type:'words,chars',mask:'chars'});
+      gsap.from(nom.chars,{yPercent:110,duration:.8,ease:'power4.out',stagger:.04,onComplete:()=>nom.revert()});
+    }
+
+    /* La planche se trace, puis les livres se posent quand on arrive à l'étagère */
+    gsap.from('.plank',{scaleX:0,transformOrigin:'0 50%',duration:.9,ease:'power3.inOut',scrollTrigger:{trigger:'#shelf',start:'top 85%',once:true,onEnter:poser}});
+
+    /* Les livres penchent avec la vitesse du défilement, puis se redressent */
+    const pencher=gsap.quickTo('#shelf','skewX',{duration:.5,ease:'power3.out'});
+    lenis.on('scroll',({velocity})=>pencher(gsap.utils.clamp(-5,5,velocity*.12)));
+
+    /* Le catalogue apparaît ligne par ligne */
+    gsap.utils.toArray('.cat h2, #list li').forEach(el=>
+      gsap.from(el,{y:36,opacity:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 92%',once:true}}));
+
+    return ()=>{lenis.destroy();poser()};
+  });
+}else requestAnimationFrame(()=>requestAnimationFrame(poser));
 
 /* Mode clair / sombre (même réglage que le portfolio) */
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),tb=document.getElementById('theme');
