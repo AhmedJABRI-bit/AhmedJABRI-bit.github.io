@@ -69,17 +69,15 @@ h1 span{color:var(--blue)}
 .intro{font-size:18px;color:var(--mute);max-width:560px;margin:0}
 .shelf{display:flex;align-items:flex-end;gap:clamp(8px,1.6vw,18px);padding:90px 4px 0;min-height:460px;overflow-x:auto;scrollbar-width:none}
 .shelf::-webkit-scrollbar{display:none}
-.shelf{transform-origin:50% 100%}
 .plank{height:16px;background:var(--ink);margin-top:-1px}
 .plank+.lip{height:10px;background:linear-gradient(var(--soft),transparent)}
-.book{flex:none;position:relative;width:var(--w);height:var(--h);background:var(--c);color:var(--t);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0 14px;border-radius:3px 3px 0 0;transform:translateY(110%);opacity:0;transition:transform .9s cubic-bezier(.2,.9,.2,1),opacity .6s,box-shadow .3s}
-.in .book{transform:none;opacity:1;transition-delay:calc(var(--i)*90ms),calc(var(--i)*90ms),0s}
+.book{flex:none;position:relative;width:var(--w);height:var(--h);background:var(--c);color:var(--t);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0 14px;border-radius:3px 3px 0 0;transition:transform .9s cubic-bezier(.2,.9,.2,1),box-shadow .3s}
 .book::before,.book::after{content:"";position:absolute;left:0;right:0;height:3px;background:currentColor;opacity:.35}
 .book::before{top:44px}.book::after{bottom:52px}
 .book .ti{writing-mode:vertical-rl;transform:rotate(180deg);font:800 clamp(22px,2.6vw,32px)/1 Archivo,sans-serif;font-stretch:68%;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
 .book .no{font:700 12px Inter,sans-serif;opacity:.8}
 .book .ico{width:26px;height:26px}
-a.book:hover,a.book:focus-visible{transform:translateY(-22px) rotate(-1.5deg);box-shadow:0 24px 30px -18px rgba(12,14,20,.55);transition-delay:0s}
+a.book:hover,a.book:focus-visible{transform:translateY(-22px) rotate(-1.5deg);box-shadow:0 24px 30px -18px rgba(12,14,20,.55)}
 .tip{position:absolute;bottom:calc(100% + 14px);left:0;transform:translateY(8px);background:var(--ink);color:var(--bg);font:600 13px Inter,sans-serif;padding:6px 10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 a.book:hover .tip,a.book:focus-visible .tip{opacity:1;transform:none}
 @media(max-width:640px){.shelf{min-height:320px;padding-top:50px}.book{--w:62px!important;height:calc(var(--h)*.72)}.book .ti{font-size:19px}.tip{display:none}}
@@ -145,7 +143,7 @@ const pad=i=>String(i+1).padStart(2,'0');
 let L=0;try{if(localStorage.getItem('lang')==='en')L=1}catch(e){}
 function rendu(){
   const ouvrir=L?'Open':'Ouvrir';
-  document.getElementById('shelf').innerHTML=BOOKS.map((b,i)=>`<a class="book" href="${esc(b.href)}" style="--i:${i};--w:${b.w}px;--h:${b.h}px;--c:${b.c};--t:${b.tx}" aria-label="${ouvrir} ${esc(b.t)}"><span class="tip">${ouvrir} ${esc(b.t)} →</span><span class="no">${pad(i)}</span><span class="ti">${esc(b.t)}</span>${ICO[b.ico]||'<span></span>'}</a>`).join('');
+  document.getElementById('shelf').innerHTML=BOOKS.map((b,i)=>`<a class="book" href="${esc(b.href)}" style="--w:${b.w}px;--h:${b.h}px;--c:${b.c};--t:${b.tx}" aria-label="${ouvrir} ${esc(b.t)}"><span class="tip">${ouvrir} ${esc(b.t)} →</span><span class="no">${pad(i)}</span><span class="ti">${esc(b.t)}</span>${ICO[b.ico]||'<span></span>'}</a>`).join('');
   document.getElementById('list').innerHTML=BOOKS.map((b,i)=>`<li><a class="row" href="${esc(b.href)}"><span class="n">${pad(i)}</span><div><h3>${esc(b.t)}</h3><p>${esc(b.d[L])}</p></div><span class="go">${ouvrir} →</span></a></li>`).join('');
 }
 
@@ -160,9 +158,6 @@ function langue(){
 lb.addEventListener('click',()=>{L=1-L;try{localStorage.setItem('lang',L?'en':'fr')}catch(e){}langue()});
 langue();
 
-/* Les livres montent sur l'étagère */
-const poser=()=>document.querySelector('.top').classList.add('in');
-
 /* Animations. Sans elles (réglage « réduire les animations » ou fichiers absents), tout s'affiche directement. */
 if(window.gsap&&window.ScrollTrigger&&window.SplitText&&window.Lenis&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   gsap.registerPlugin(ScrollTrigger,SplitText);
@@ -176,20 +171,13 @@ if(window.gsap&&window.ScrollTrigger&&window.SplitText&&window.Lenis&&!matchMedi
       gsap.from(nom.chars,{yPercent:110,duration:.8,ease:'power4.out',stagger:.04,onComplete:()=>nom.revert()});
     }
 
-    /* La planche se trace, puis les livres se posent quand on arrive à l'étagère */
-    gsap.from('.plank',{scaleX:0,transformOrigin:'0 50%',duration:.9,ease:'power3.inOut',scrollTrigger:{trigger:'#shelf',start:'top 85%',once:true,onEnter:poser}});
-
-    /* Les livres penchent avec la vitesse du défilement, puis se redressent */
-    const pencher=gsap.quickTo('#shelf','skewX',{duration:.5,ease:'power3.out'});
-    lenis.on('scroll',({velocity})=>pencher(gsap.utils.clamp(-5,5,velocity*.12)));
-
     /* Le catalogue apparaît ligne par ligne */
     gsap.utils.toArray('.cat h2, #list li').forEach(el=>
       gsap.from(el,{y:36,opacity:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 92%',once:true}}));
 
-    return ()=>{lenis.destroy();poser()};
+    return ()=>lenis.destroy();
   });
-}else requestAnimationFrame(()=>requestAnimationFrame(poser));
+}
 
 /* Mode clair / sombre (même réglage que le portfolio) */
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),tb=document.getElementById('theme');
