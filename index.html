@@ -79,7 +79,11 @@ h1 span{color:var(--blue)}
 .book .ico{width:26px;height:26px}
 .tip{position:absolute;bottom:calc(100% + 14px);left:0;transform:translateY(8px);background:var(--ink);color:var(--bg);font:600 13px Inter,sans-serif;padding:6px 10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 a.book:hover .tip,a.book:focus-visible .tip{opacity:1;transform:none}
-@media(max-width:640px){.shelf{min-height:320px;padding-top:50px}.book{--w:62px!important;height:calc(var(--h)*.72)}.book .ti{font-size:19px}.tip{display:none}}
+/* Livres en pointillés : projets en cours, pas encore ouvrables */
+.book.vide{background:none;color:var(--mute);border:2px dashed currentColor;border-bottom:0}
+.book.vide::before,.book.vide::after{height:0;background:none;border-top:2px dashed currentColor;opacity:1}
+.book.vide .no{opacity:1}
+@media(max-width:640px){.shelf{min-height:320px;padding-top:50px}.book{--w:62px!important;height:calc(var(--h)*.72)}.book .ti{font-size:19px}.tip{display:none}.book.vide{--w:40px!important}}
 </style>
 <section class="top">
   <div class="wrap">
@@ -131,6 +135,8 @@ const BOOKS=[
  {t:'Atelier 101',d:['Atelier interactif de génie industriel : une ligne de production animée à régler et onze outils de cours avec calculs détaillés.','Interactive industrial engineering workshop: an animated production line to tune and eleven tools with detailed calculations (in French).'],href:'atelier-production/',c:'#0c0e14',tx:'#ffffff',w:104,h:330,ico:'gear'},
  {t:'Zéro Invendu',d:['Projet en cours : aider les commerces de quartier à Grenoble à prévoir leurs ventes pour réduire les invendus.','In progress: helping Grenoble shops forecast their sales to cut unsold goods (in French).'],href:'zero-invendu/',c:'#c9d3ff',tx:'#0c0e14',w:98,h:315,ico:'pain'}
 ];
+/* Livres en pointillés à la suite, [largeur, hauteur]. Quand un projet est prêt, enlève une ligne ici et ajoute-le dans BOOKS. */
+const EN_COURS=[[92,335],[104,300],[86,322]];
 const ICO={
  pain:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 20V11a4 4 0 0 1 2-7h10a4 4 0 0 1 2 7v9z"/><path d="M10 9v3M14 9v3"/></svg>',
  id:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
@@ -142,7 +148,8 @@ const pad=i=>String(i+1).padStart(2,'0');
 let L=0;try{if(localStorage.getItem('lang')==='en')L=1}catch(e){}
 function rendu(){
   const ouvrir=L?'Open':'Ouvrir';
-  document.getElementById('shelf').innerHTML=BOOKS.map((b,i)=>`<a class="book" href="${esc(b.href)}" style="--w:${b.w}px;--h:${b.h}px;--c:${b.c};--t:${b.tx}" aria-label="${ouvrir} ${esc(b.t)}"><span class="tip">${ouvrir} ${esc(b.t)} →</span><span class="no">${pad(i)}</span><span class="ti">${esc(b.t)}</span>${ICO[b.ico]||'<span></span>'}</a>`).join('');
+  document.getElementById('shelf').innerHTML=BOOKS.map((b,i)=>`<a class="book" href="${esc(b.href)}" style="--w:${b.w}px;--h:${b.h}px;--c:${b.c};--t:${b.tx}" aria-label="${ouvrir} ${esc(b.t)}"><span class="tip">${ouvrir} ${esc(b.t)} →</span><span class="no">${pad(i)}</span><span class="ti">${esc(b.t)}</span>${ICO[b.ico]||'<span></span>'}</a>`).join('')
+    +EN_COURS.map(([w,h],i)=>`<div class="book vide" style="--w:${w}px;--h:${h}px"${i?' aria-hidden="true"':` role="img" aria-label="${L?'More projects in progress':'D’autres projets en cours'}"`}><span class="no">…</span><span class="ti">${L?'In progress':'En cours'}</span><span class="ico"></span></div>`).join('');
   document.getElementById('list').innerHTML=BOOKS.map((b,i)=>`<li><a class="row" href="${esc(b.href)}"><span class="n">${pad(i)}</span><div><h3>${esc(b.t)}</h3><p>${esc(b.d[L])}</p></div><span class="go">${ouvrir} →</span></a></li>`).join('');
 }
 
