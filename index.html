@@ -71,7 +71,7 @@ h1 span{color:var(--blue)}
 .shelf::-webkit-scrollbar{display:none}
 .plank{height:16px;background:var(--ink);margin-top:-1px}
 .plank+.lip{height:10px;background:linear-gradient(var(--soft),transparent)}
-.book{flex:none;position:relative;width:var(--w);height:var(--h);background:var(--c);color:var(--t);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0 14px;border-radius:3px 3px 0 0}
+.book{flex:var(--g,1) 0 var(--w);position:relative;width:var(--w);height:var(--h);background:var(--c);color:var(--t);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0 14px;border-radius:3px 3px 0 0}
 .book::before,.book::after{content:"";position:absolute;left:0;right:0;height:3px;background:currentColor;opacity:.35}
 .book::before{top:44px}.book::after{bottom:52px}
 .book .ti{writing-mode:vertical-rl;transform:rotate(180deg);font:800 clamp(22px,2.6vw,32px)/1 Archivo,sans-serif;font-stretch:68%;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
@@ -79,6 +79,8 @@ h1 span{color:var(--blue)}
 .book .ico{width:26px;height:26px}
 .tip{position:absolute;bottom:calc(100% + 14px);left:0;transform:translateY(8px);background:var(--ink);color:var(--bg);font:600 13px Inter,sans-serif;padding:6px 10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 a.book:hover .tip,a.book:focus-visible .tip{opacity:1;transform:none}
+/* Grand écran : livres agrandis, ils remplissent toute l'étagère */
+@media(min-width:1000px){.book{height:calc(var(--h)*1.3);padding:20px 0 19px}.book::before{top:58px}.book::after{bottom:70px}.book .ti{font-size:44px}.book .no{font-size:15px}.book .ico{width:34px;height:34px}}
 /* Livres en pointillés : projets en cours, pas encore ouvrables */
 .book.vide{background:none;color:var(--mute);border:2px dashed currentColor;border-bottom:0}
 .book.vide::before,.book.vide::after{height:0;background:none;border-top:2px dashed currentColor;opacity:1}
@@ -148,8 +150,8 @@ const pad=i=>String(i+1).padStart(2,'0');
 let L=0;try{if(localStorage.getItem('lang')==='en')L=1}catch(e){}
 function rendu(){
   const ouvrir=L?'Open':'Ouvrir';
-  document.getElementById('shelf').innerHTML=BOOKS.map((b,i)=>`<a class="book" href="${esc(b.href)}" style="--w:${b.w}px;--h:${b.h}px;--c:${b.c};--t:${b.tx}" aria-label="${ouvrir} ${esc(b.t)}"><span class="tip">${ouvrir} ${esc(b.t)} →</span><span class="no">${pad(i)}</span><span class="ti">${esc(b.t)}</span>${ICO[b.ico]||'<span></span>'}</a>`).join('')
-    +EN_COURS.map(([w,h],i)=>`<div class="book vide" style="--w:${w}px;--h:${h}px"${i?' aria-hidden="true"':` role="img" aria-label="${L?'More projects in progress':'D’autres projets en cours'}"`}><span class="no">…</span><span class="ti">${L?'In progress':'En cours'}</span><span class="ico"></span></div>`).join('');
+  document.getElementById('shelf').innerHTML=BOOKS.map((b,i)=>`<a class="book" href="${esc(b.href)}" style="--g:${b.w};--w:${b.w}px;--h:${b.h}px;--c:${b.c};--t:${b.tx}" aria-label="${ouvrir} ${esc(b.t)}"><span class="tip">${ouvrir} ${esc(b.t)} →</span><span class="no">${pad(i)}</span><span class="ti">${esc(b.t)}</span>${ICO[b.ico]||'<span></span>'}</a>`).join('')
+    +EN_COURS.map(([w,h],i)=>`<div class="book vide" style="--g:${w};--w:${w}px;--h:${h}px"${i?' aria-hidden="true"':` role="img" aria-label="${L?'More projects in progress':'D’autres projets en cours'}"`}><span class="no">…</span><span class="ti">${L?'In progress':'En cours'}</span><span class="ico"></span></div>`).join('');
   document.getElementById('list').innerHTML=BOOKS.map((b,i)=>`<li><a class="row" href="${esc(b.href)}"><span class="n">${pad(i)}</span><div><h3>${esc(b.t)}</h3><p>${esc(b.d[L])}</p></div><span class="go">${ouvrir} →</span></a></li>`).join('');
 }
 
