@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Accès privé</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#090b12);--ink:light-dark(#0c0e14,#eef1fa);--blue:light-dark(#2340ff,#6f86ff);--err:light-dark(#b3261e,#ff9c92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+main{width:100%;max-width:380px}h1{font-size:36px;line-height:1;margin:0 0 20px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,button{width:100%;height:50px;font:inherit;border:2px solid var(--ink);padding:0 14px;background:none;color:inherit;border-radius:0}
+button{margin-top:12px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#err{color:var(--err);min-height:26px;margin:10px 0}a{color:var(--blue)}
+</style>
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<main>
+<h1>Accès privé</h1>
+<form id="porte"><label for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password" required autofocus><button id="ok">Ouvrir</button></form>
+<p id="err" role="alert"></p><a href="/">Retour au site</a>
+</main>
+<script>
+/* Contenu chiffré (PBKDF2 + AES-256-GCM), déchiffré dans le navigateur. La clé reste dans l'onglet jusqu'à sa fermeture. */
+{
+const J='fiches-cle',$=i=>document.getElementById(i),oct=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),b64=u=>btoa(String.fromCharCode(...u));
+const charger=async()=>{const r=await fetch('contenu.json',{cache:'no-cache'});if(!r.ok)throw new Error('reseau');return r.json()};
+const deriver=async(m,c)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(m.trim().normalize('NFC')),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:oct(c.sel),iterations:c.tours},k,256))};
+const ouvrir=async(brut,c)=>{
+  const k=await crypto.subtle.importKey('raw',brut,'AES-GCM',false,['decrypt']);
+  const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:oct(c.iv)},k,oct(c.data)));
+  try{sessionStorage.setItem(J,b64(brut))}catch(e){}
+  document.open();document.write(h);document.close();
+};
+$('porte').addEventListener('submit',async e=>{
+  e.preventDefault();$('err').textContent='';$('ok').disabled=true;$('ok').textContent='Ouverture…';
+  try{const c=await charger();await ouvrir(await deriver($('mdp').value,c),c)}
+  catch(x){$('err').textContent=x.name==='OperationError'?'Mot de passe incorrect.':'Ouverture impossible. Vérifie ta connexion et réessaie.';$('ok').disabled=false;$('ok').textContent='Ouvrir'}
+});
+let g=null;try{g=sessionStorage.getItem(J)}catch(e){}
+if(g)charger().then(c=>ouvrir(oct(g),c)).catch(()=>{try{sessionStorage.removeItem(J)}catch(e){}});
+}
+</script>
+</body>
+</html>
